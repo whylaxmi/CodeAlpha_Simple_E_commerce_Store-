@@ -1,0 +1,57 @@
+<!-- Cart Sidebar Content Partial -->
+{% if cart_items %}
+    <div class="flex-grow-1 overflow-y-auto pe-2">
+        {% for item in cart_items %}
+            <div class="d-flex align-items-center gap-3 py-3 border-bottom">
+                <img src="{{ item.product.main_image }}" alt="{{ item.product.name }}" class="rounded" style="width: 70px; height: 85px; object-fit: cover;">
+                <div class="flex-grow-1">
+                    <h6 class="mb-1" style="font-family: var(--heading-font); font-size: 0.95rem; font-weight:600;">
+                        <a href="{% url 'shop:product_detail' item.product.slug %}" class="text-decoration-none text-dark">
+                            {{ item.product.name }}
+                        </a>
+                    </h6>
+                    <p class="mb-1 text-muted" style="font-size:0.75rem;">
+                        {% if item.variant %}
+                            Variant: {{ item.variant.color }}{% if item.variant.size %} / {{ item.variant.size }}{% endif %}
+                        {% else %}
+                            Standard
+                        {% endif %}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted" style="font-size:0.8rem;">Qty: {{ item.quantity }}</span>
+                        <span class="fw-semibold text-dark" style="font-size:0.85rem;">${{ item.subtotal }}</span>
+                    </div>
+                </div>
+                <div>
+                    <!-- Remove Item Form -->
+                    <form action="{% url 'cart:cart_remove' item.id %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link text-muted p-1" title="Remove Item">
+                            <i class="far fa-trash-alt" style="font-size:0.85rem;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Summary -->
+    <div class="border-top pt-3 mt-auto">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted" style="font-size: 0.9rem;">Subtotal</span>
+            <span class="fs-5 fw-bold" style="font-family: var(--heading-font);">${{ cart_total }}</span>
+        </div>
+        <p class="text-muted" style="font-size:0.75rem; line-height: 1.3;">Shipping, taxes, and discounts calculated at checkout.</p>
+        <div class="d-grid gap-2 mb-2">
+            <a href="{% url 'cart:cart_detail' %}" class="btn btn-lux-outline py-2">View Bag</a>
+            <a href="{% url 'orders:checkout' %}" class="btn btn-lux py-2">Checkout</a>
+        </div>
+    </div>
+{% else %}
+    <div class="text-center my-auto">
+        <i class="fas fa-shopping-bag text-muted mb-3" style="font-size: 3rem; opacity:0.3;"></i>
+        <h6 class="text-uppercase tracking-wider">Your Bag is Empty</h6>
+        <p class="text-muted" style="font-size: 0.8rem;">Discover our collections and add products to start shopping.</p>
+        <a href="{% url 'shop:shop_grid' %}" class="btn btn-lux mt-3" data-bs-dismiss="offcanvas">Shop Collections</a>
+    </div>
+{% endif %}

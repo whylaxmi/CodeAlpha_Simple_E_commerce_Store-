@@ -1,0 +1,550 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | LUXE{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="py-3 border-bottom mb-4" style="background-color: var(--lux-grey-light);">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-dark text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'shop:shop_grid' %}" class="text-dark text-decoration-none">Shop</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'shop:shop_grid' %}?category={{ product.category.slug }}" class="text-dark text-decoration-none text-capitalize">{{ product.category.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-5">
+        <!-- Gallery Column -->
+        <div class="col-lg-6" data-aos="fade-right">
+            <div class="product-detail-gallery-wrapper">
+                <div class="product-detail-gallery">
+                    <!-- Main Zoomable Display -->
+                    <div class="product-detail-main-img-container">
+                        <img src="{{ product.main_image }}" alt="{{ product.name }}" class="product-detail-main-img" id="detail-main-image">
+                    </div>
+                    
+                    <!-- Thumbnails -->
+                    <div class="product-detail-thumbs">
+                        {% for img in product.images.all %}
+                            <div class="product-thumb-item {% if forloop.first %}active{% endif %}" data-src="{{ img.image_url }}">
+                                <img src="{{ img.image_url }}" alt="Thumbnail">
+                            </div>
+                        {% empty %}
+                            <div class="product-thumb-item active" data-src="{{ product.main_image }}">
+                                <img src="{{ product.main_image }}" alt="Thumbnail">
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 360 Gallery Mockup Display -->
+                <div id="gallery-360-container" class="view-360-container" style="display: none;">
+                    <div class="p-3 text-center border-bottom">
+                        <span class="font-monospace text-uppercase text-muted" style="font-size:0.7rem; letter-spacing:0.05em;">360° Interactive Perspective</span>
+                    </div>
+                    <img src="{{ product.main_image }}" class="view-360-img" id="view-360-image" alt="360 View">
+                    <div class="p-3 bg-light border-top">
+                        <label for="range-360" class="form-label font-monospace text-uppercase text-muted" style="font-size: 0.65rem; color: #111111 !important;">Drag slider to rotate product</label>
+                        <input type="range" class="form-range" id="range-360" min="0" max="3" value="0" oninput="rotate360(this.value)">
+                    </div>
+                </div>
+
+                <div class="text-center mt-3">
+                    <button id="toggle-360-btn" class="btn btn-lux-outline btn-sm py-2 px-3 text-uppercase font-monospace" style="font-size: 0.7rem;" onclick="toggle360View()">
+                        <i class="fas fa-sync me-1"></i> Interactive 360° View
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase Dashboard Column -->
+        <div class="col-lg-6" data-aos="fade-left">
+            <span class="text-uppercase text-muted font-monospace d-block mb-1" style="font-size:0.8rem; letter-spacing:0.1em;">
+                {{ product.brand.name|default:"Luxury Collection" }}
+            </span>
+            <h1 class="display-6 mb-2" style="font-family: var(--heading-font); font-weight:700;">{{ product.name }}</h1>
+            
+            <!-- Ratings and Reviews Quick Summary -->
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <div class="text-warning" style="font-size:0.9rem;">
+                    <i class="fas fa-star"></i>
+                </div>
+                <span class="fw-bold" style="font-size:0.9rem;">{{ product.average_rating }}</span>
+                <span class="text-muted" style="font-size:0.85rem;">({{ product.reviews.count }} customer reviews)</span>
+            </div>
+
+            <!-- Price -->
+            <div class="mb-4">
+                {% if product.discount_price %}
+                    <span class="fs-3 text-danger fw-bold" style="font-family: var(--heading-font);">${{ product.discount_price }}</span>
+                    <span class="text-muted text-decoration-line-through fs-5 ms-2" style="font-family: var(--heading-font);">${{ product.price }}</span>
+                    <span class="badge bg-danger ms-2" style="font-size:0.75rem; vertical-align:middle;">Save ${{ product.price|dictsort:"price"|default:40 }}</span>
+                {% else %}
+                    <span class="fs-3 text-dark fw-bold" style="font-family: var(--heading-font);">${{ product.price }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Offers & EMI Panel -->
+            {% if product.emi_info or product.offers_info %}
+            <div class="glass-card p-3 mb-4 border border-warning-subtle" style="background-color: rgba(255, 193, 7, 0.05); border-radius: 12px;">
+                {% if product.emi_info %}
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="fas fa-credit-card text-warning" style="font-size: 0.85rem;"></i>
+                    <span class="font-monospace text-uppercase fw-bold text-dark" style="font-size: 0.75rem;">EMI Option:</span>
+                    <span class="text-muted" style="font-size: 0.8rem;">{{ product.emi_info }}</span>
+                </div>
+                {% endif %}
+                {% if product.offers_info %}
+                <div class="d-flex align-items-start gap-2">
+                    <i class="fas fa-tag text-success mt-1" style="font-size: 0.85rem;"></i>
+                    <div>
+                        <span class="font-monospace text-uppercase fw-bold text-dark d-block mb-1" style="font-size: 0.75rem;">Special Offers:</span>
+                        {% for offer in product.offers_info.splitlines %}
+                            <p class="mb-1 text-muted" style="font-size: 0.78rem;">• {{ offer }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <p class="text-muted mb-4" style="font-size:0.9rem; line-height: 1.6;">{{ product.short_description|default:product.description|truncatewords:40 }}</p>
+
+            <hr class="my-4" style="border-color: var(--lux-border);">
+
+            <!-- Variants and Add to Bag Form -->
+            <form action="{% url 'cart:cart_add_ajax' %}" method="POST" id="detail-add-to-cart-form">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+
+                <!-- Color Variants (Radio dots) -->
+                {% if colors %}
+                <div class="mb-4">
+                    <h6 class="text-uppercase font-monospace text-muted mb-3" style="font-size:0.75rem; font-weight:700; letter-spacing:0.05em;">Color</h6>
+                    <div class="d-flex align-items-center">
+                        {% for color in colors %}
+                            <label class="color-dot-label me-3" title="{{ color }}">
+                                <input type="radio" name="color" value="{{ color }}" {% if forloop.first %}checked{% endif %}>
+                                <span class="color-dot" style="background-color: {% if color == 'Soft Peach' %}#FFEDE3{% elif color == 'Midnight Black' %}#111111{% elif color == 'Ivory White' %}#FFFFFF{% elif color == 'Camel Beige' %}#D4B895{% elif color == 'Charcoal Grey' %}#5A5A5A{% elif color == 'Deep Black' %}#000000{% elif color == 'Vibrant Red' %}#E63946{% elif color == 'Phantom White' %}#F8F9FA{% elif color == 'Space Grey' %}#8E8E93{% elif color == 'Silver White' %}#E5E5EA{% elif color == 'Soft Pink' %}#FFC0CB{% elif color == 'Clear Gold' %}#FFD700{% elif color == 'Coral Pink' %}#F08080{% elif color == 'Ghost White' %}#F8F8FF{% else %}#CCCCCC{% endif %};"></span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Size Variants (Boxes) -->
+                {% if sizes %}
+                <div class="mb-4">
+                    <h6 class="text-uppercase font-monospace text-muted mb-3" style="font-size:0.75rem; font-weight:700; letter-spacing:0.05em;">Size</h6>
+                    <div class="d-flex align-items-center">
+                        {% for size in sizes %}
+                            <label class="size-label me-2">
+                                <input type="radio" name="size" value="{{ size }}" {% if forloop.first %}checked{% endif %}>
+                                <span class="size-box">{{ size }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Qty and submit button -->
+                <div class="d-flex gap-3 align-items-center mb-4">
+                    <div style="width: 120px;">
+                        <label class="text-uppercase font-monospace text-muted mb-2 d-block" style="font-size: 0.65rem;">Quantity</label>
+                        <div class="input-group" style="border: 1px solid var(--lux-border);">
+                            <button type="button" class="btn btn-link text-dark p-2 border-0" onclick="decrementQty()"><i class="fas fa-minus" style="font-size:0.75rem;"></i></button>
+                            <input type="number" id="detail-qty-input" name="quantity" class="form-control text-center py-2 border-0" value="1" min="1" max="10" style="font-size:0.85rem; background:transparent;">
+                            <button type="button" class="btn btn-link text-dark p-2 border-0" onclick="incrementQty()"><i class="fas fa-plus" style="font-size:0.75rem;"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-grow-1">
+                        <label class="text-uppercase font-monospace text-muted mb-2 d-block" style="font-size: 0.65rem; visibility:hidden;">Cart</label>
+                        <button type="submit" class="btn btn-lux w-100 py-2">Add To Bag</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Utility Details (SKU, Category, Availability) -->
+            <div class="pt-2" style="font-size:0.8rem;">
+                <p class="mb-2"><strong>Availability:</strong> 
+                    {% if product.stock > 0 %}
+                        <span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i> In Stock ({{ product.stock }} units)</span>
+                    {% else %}
+                        <span class="text-danger fw-bold"><i class="fas fa-times-circle me-1"></i> Out Of Stock</span>
+                    {% endif %}
+                </p>
+                <p class="mb-2"><strong>Seller:</strong> <span class="text-dark fw-bold">{{ product.seller_name }}</span> <span class="badge bg-success ms-1" style="font-size: 0.7rem;">{{ product.seller_rating }} ★</span></p>
+                <p class="mb-2"><strong>SKU:</strong> <span class="text-muted font-monospace">{{ product.sku }}</span></p>
+                <p class="mb-3"><strong>Category:</strong> <span class="text-muted text-capitalize">{{ product.category.name }}</span></p>
+                
+                <p class="mb-2 text-muted" style="font-size:0.78rem;">
+                    <i class="fas fa-truck me-1 text-dark"></i> Estimated Delivery: <strong>Wednesday, Jul 08 - Friday, Jul 10</strong>
+                </p>
+                <p class="mb-0 text-muted" style="font-size:0.78rem;">
+                    <i class="fas fa-undo-alt me-1 text-dark"></i> Returns: <strong>Complimentary 30-Day Returns</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frequently Bought Together Panel -->
+    {% if related_products %}
+    <div class="row mt-5" data-aos="fade-up">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h5 class="font-monospace text-uppercase text-dark mb-4" style="font-size:1.1rem; letter-spacing:0.05em;">Frequently Bought Together</h5>
+                <div class="row align-items-center g-4">
+                    <!-- Bundle list -->
+                    <div class="col-lg-8">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <!-- Main Product -->
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ product.main_image }}" alt="{{ product.name }}" class="rounded border" style="width:70px; height:70px; object-fit:cover;">
+                                <div>
+                                    <strong class="d-block text-dark text-truncate" style="max-width:180px; font-size:0.85rem;">{{ product.name }}</strong>
+                                    <span class="text-muted font-monospace" style="font-size:0.8rem;">${{ product.current_price }}</span>
+                                </div>
+                            </div>
+                            
+                            {% for rel in related_products|slice:":2" %}
+                            <div class="fs-4 text-muted mx-1">+</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="checkbox" class="form-check-input bundle-check" data-price="{{ rel.current_price }}" value="{{ rel.id }}" checked id="bundle-item-{{ rel.id }}" onchange="updateBundleTotal()">
+                                <label for="bundle-item-{{ rel.id }}" class="d-flex align-items-center gap-2 mb-0 cursor-pointer">
+                                    <img src="{{ rel.main_image }}" alt="{{ rel.name }}" class="rounded border" style="width:70px; height:70px; object-fit:cover;">
+                                    <div>
+                                        <strong class="d-block text-dark text-truncate" style="max-width:180px; font-size:0.85rem;">{{ rel.name }}</strong>
+                                        <span class="text-muted font-monospace" style="font-size:0.8rem;">${{ rel.current_price }}</span>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Bundle actions -->
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="mb-3">
+                            <span class="text-muted" style="font-size:0.85rem;">Bundle Price:</span>
+                            <h4 class="font-monospace text-dark d-inline-block ms-1 mb-0" id="bundle-total-price">${{ product.current_price }}</h4>
+                        </div>
+                        <button class="btn btn-lux w-100 py-2" onclick="addBundleToBag()">Add Bundle To Bag</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Product Tabs (Description / Specifications / Shipping / Returns) -->
+    <div class="row mt-5 pt-4">
+        <div class="col-12">
+            <ul class="nav nav-tabs border-bottom mb-4" id="productDetailTabs" role="tablist" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 active bg-transparent py-3 text-dark" id="details-desc-tab" data-bs-toggle="tab" data-bs-target="#details-desc" type="button" role="tab" aria-controls="details-desc" aria-selected="true">Description</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 bg-transparent py-3 text-dark" id="details-specs-tab" data-bs-toggle="tab" data-bs-target="#details-specs" type="button" role="tab" aria-controls="details-specs" aria-selected="false">Specifications</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 bg-transparent py-3 text-dark" id="details-ship-tab" data-bs-toggle="tab" data-bs-target="#details-ship" type="button" role="tab" aria-controls="details-ship" aria-selected="false">Shipping & Returns</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="productDetailTabsContent">
+                <div class="tab-pane fade show active" id="details-desc" role="tabpanel" aria-labelledby="details-desc-tab">
+                    <div class="p-2" style="font-size:0.9rem; line-height:1.7; color: var(--lux-text-muted);">
+                        <p class="mb-4">{{ product.description }}</p>
+                        
+                        {% if product.features %}
+                        <h5 class="font-monospace text-uppercase text-dark mb-3" style="font-size: 0.85rem; letter-spacing: 0.05em; font-weight: 700;">Key Features</h5>
+                        <ul class="ps-3 mb-0">
+                            {% for feature in product.features.splitlines %}
+                                <li class="mb-2">{{ feature }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="details-specs" role="tabpanel" aria-labelledby="details-specs-tab">
+                    <div class="p-2">
+                        {% if product.specifications %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered border-light-subtle align-middle" style="font-size: 0.85rem;">
+                                <tbody>
+                                    {% for key, val in product.specifications.items %}
+                                    <tr>
+                                        <td class="bg-light-subtle text-dark font-monospace text-uppercase py-3 ps-3" style="width: 30%; font-size: 0.75rem; font-weight: 700;">{{ key }}</td>
+                                        <td class="text-muted py-3 px-4">{{ val }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted mb-0">Specifications are not available for this product.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="details-ship" role="tabpanel" aria-labelledby="details-ship-tab">
+                    <div class="p-2" style="font-size:0.9rem; line-height:1.7; color: var(--lux-text-muted);">
+                        <h5>Premium Domestic Shipping</h5>
+                        <p>We provide complimentary standard delivery across the country on all orders over $150. Shipping speeds typically average 3-5 business days. Express shipping upgrade is available during checkout.</p>
+                        
+                        <h5 class="mt-4">Complimentary Return Policies</h5>
+                        <p>If you are not completely satisfied with your purchase, you may return the item within 30 days of delivery for a full refund or exchange. Items must be in their original, unused condition, with tag attachments intact.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Reviews & Review Submission Form -->
+    <div class="row mt-5 pt-4">
+        <div class="col-lg-7">
+            <h4 class="font-monospace text-uppercase mb-4" style="font-size:1.2rem; letter-spacing:0.05em;">Customer Reviews ({{ reviews|length }})</h4>
+            <div class="d-flex flex-column gap-4">
+                {% for review in reviews %}
+                    <div class="border-bottom pb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ review.user.profile.avatar_url }}" alt="{{ review.user.username }}" class="rounded-circle" style="width:36px; height:36px; object-fit:cover;">
+                                <h6 class="mb-0 text-capitalize" style="font-size:0.85rem; font-weight:600;">{{ review.user.get_full_name|default:review.user.username }}</h6>
+                            </div>
+                            <span class="text-muted font-monospace" style="font-size:0.7rem;">{{ review.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="text-warning mb-2" style="font-size:0.75rem;">
+                            {% for i in "12345"|make_list %}
+                                <i class="{% if forloop.counter <= review.rating %}fas{% else %}far{% endif %} fa-star"></i>
+                            {% endfor %}
+                        </div>
+                        <p class="text-muted mb-0" style="font-size:0.85rem; line-height:1.5;">{{ review.comment }}</p>
+                    </div>
+                {% empty %}
+                    <div class="py-4 text-center text-muted" style="font-size:0.85rem;">Be the first to review this product! Fill in the form on the right.</div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Submission Box -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4">
+                <h5 class="font-monospace text-uppercase mb-3" style="font-size:1rem; letter-spacing:0.05em;">Write A Review</h5>
+                {% if user.is_authenticated %}
+                    <form action="{% url 'shop:review_create' product.id %}" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label font-monospace text-uppercase text-muted" style="font-size:0.7rem;">Rating</label>
+                            <select name="rating" class="form-select rounded-0" required style="font-size:0.85rem; background: var(--lux-bg);">
+                                <option value="5">5 Stars (Excellent)</option>
+                                <option value="4">4 Stars (Very Good)</option>
+                                <option value="3">3 Stars (Good)</option>
+                                <option value="2">2 Stars (Fair)</option>
+                                <option value="1">1 Star (Poor)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label font-monospace text-uppercase text-muted" style="font-size:0.7rem;">Your Comment</label>
+                            <textarea name="comment" class="form-control rounded-0" rows="4" placeholder="Share your experience with this luxury item..." required style="font-size:0.85rem; background: var(--lux-bg);"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-lux w-100 py-2">Submit Review</button>
+                    </form>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-3" style="font-size:0.85rem;">You must be logged in to submit reviews for our collections.</p>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-lux-outline py-2">Log In</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products (Same Subcategory) -->
+    {% if related_products %}
+    <div class="row mt-5 pt-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                <h4 class="font-monospace text-uppercase mb-0" style="font-size: 1.1rem; letter-spacing: 0.05em; font-weight: 700;">Related Products</h4>
+                <span class="text-muted font-monospace text-uppercase" style="font-size: 0.7rem;">From {{ product.category.name }}</span>
+            </div>
+            <div class="row row-cols-2 row-cols-md-4 g-4">
+                {% for related in related_products %}
+                    <div class="col">
+                        {% include 'shop/partials/product_card.html' with product=related %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Similar Products (Same Main Category, Different Subcategory) -->
+    {% if similar_products %}
+    <div class="row mt-5 pt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                <h4 class="font-monospace text-uppercase mb-0" style="font-size: 1.1rem; letter-spacing: 0.05em; font-weight: 700;">Similar Products</h4>
+                <span class="text-muted font-monospace text-uppercase" style="font-size: 0.7rem;">Explore {{ product.category.parent.name }}</span>
+            </div>
+            <div class="row row-cols-2 row-cols-md-4 g-4">
+                {% for similar in similar_products %}
+                    <div class="col">
+                        {% include 'shop/partials/product_card.html' with product=similar %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Qty Increment/Decrement controls
+    const qtyInput = document.getElementById('detail-qty-input');
+    function incrementQty() {
+        let currentVal = parseInt(qtyInput.value) || 1;
+        if (currentVal < 10) {
+            qtyInput.value = currentVal + 1;
+        }
+    }
+    function decrementQty() {
+        let currentVal = parseInt(qtyInput.value) || 1;
+        if (currentVal > 1) {
+            qtyInput.value = currentVal - 1;
+        }
+    }
+
+    // Detail form AJAX submission
+    document.getElementById('detail-add-to-cart-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const formData = new FormData(form);
+
+        fetch("{% url 'cart:cart_add_ajax' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showToast(data.message, 'success');
+                updateCartCounts(data.cart_count, data.cart_total, data.html_content);
+            } else {
+                showToast(data.message || 'Error adding product', 'error');
+            }
+        })
+        .catch(err => {
+            showToast('Something went wrong', 'error');
+        });
+    });
+
+    function updateCartCounts(count, total, htmlContent) {
+        const badges = document.querySelectorAll('[title="Shopping Cart"] .badge');
+        badges.forEach(badge => {
+            badge.innerText = count;
+            badge.classList.remove('d-none');
+        });
+
+        const cartSidebarBody = document.querySelector('#cartSidebar .offcanvas-body');
+        if (cartSidebarBody && htmlContent) {
+            cartSidebarBody.innerHTML = htmlContent;
+        }
+    }
+
+    // 360 Gallery Rotation Logic
+    const images360 = [
+        {% for img in product.images.all %}
+            "{{ img.image_url }}",
+        {% empty %}
+            "{{ product.main_image }}",
+        {% endfor %}
+    ];
+    function rotate360(val) {
+        if (images360.length > 0) {
+            const index = Math.min(val, images360.length - 1);
+            document.getElementById('view-360-image').src = images360[index];
+        }
+    }
+    function toggle360View() {
+        const gallery = document.querySelector('.product-detail-gallery');
+        const container360 = document.getElementById('gallery-360-container');
+        const btn = document.getElementById('toggle-360-btn');
+        if (container360.style.display === 'none') {
+            gallery.style.display = 'none';
+            container360.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-image me-1"></i> Standard Gallery';
+        } else {
+            gallery.style.display = 'block';
+            container360.style.display = 'none';
+            btn.innerHTML = '<i class="fas fa-sync me-1"></i> Interactive 360° View';
+        }
+    }
+
+    // Frequently Bought Together Bundle Logic
+    function updateBundleTotal() {
+        const el = document.getElementById('bundle-total-price');
+        if (!el) return;
+        let total = parseFloat("{{ product.current_price }}");
+        document.querySelectorAll('.bundle-check:checked').forEach(cb => {
+            total += parseFloat(cb.getAttribute('data-price'));
+        });
+        el.innerText = "$" + total.toFixed(2);
+    }
+    
+    function addBundleToBag() {
+        let productIds = ["{{ product.id }}"];
+        document.querySelectorAll('.bundle-check:checked').forEach(cb => {
+            productIds.push(cb.value);
+        });
+        
+        const formData = new FormData();
+        formData.append('product_ids', productIds.join(','));
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch("{% url 'cart:cart_add_multiple_ajax' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showToast(data.message, 'success');
+                updateCartCounts(data.cart_count, data.cart_total, data.html_content);
+                
+                // Open offcanvas cart sidebar
+                const sidebarEl = document.getElementById('cartSidebar');
+                if (sidebarEl) {
+                    const bsOffcanvas = bootstrap.Offcanvas.getInstance(sidebarEl) || new bootstrap.Offcanvas(sidebarEl);
+                    bsOffcanvas.show();
+                }
+            } else {
+                showToast(data.message || 'Error adding bundle items.', 'error');
+            }
+        })
+        .catch(err => {
+            console.error("Bundle error:", err);
+            showToast('An error occurred. Please try again.', 'error');
+        });
+    }
+
+    // Initialize bundle total on page load
+    window.addEventListener('DOMContentLoaded', (event) => {
+        updateBundleTotal();
+    });
+</script>
+{% endblock %}

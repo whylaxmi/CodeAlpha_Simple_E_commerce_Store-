@@ -1,0 +1,461 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LUXE | Modern Luxury E-Commerce{% endblock %}
+
+{% block content %}
+<!-- Premium Hero Banner with Swiper Slider -->
+<div class="swiper hero-slider">
+    <div class="swiper-wrapper">
+        <!-- Slide 1 -->
+        <div class="swiper-slide hero-slide" style="background-image: url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1920&q=80');">
+            <div class="container">
+                <div class="hero-content" data-aos="fade-up">
+                    <span class="hero-subtitle">NEW ARRIVALS 2026</span>
+                    <h1 class="hero-title">The Peach & Silk Collection</h1>
+                    <p class="mb-4">Indulge in pure mulberry silk loungewear and slip dresses designed to drape elegantly. Made for absolute luxury.</p>
+                    <a href="{% url 'shop:shop_grid' %}?category=womens-fashion" class="btn btn-lux">Explore Collection</a>
+                </div>
+            </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="swiper-slide hero-slide" style="background-image: url('https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1920&q=80');">
+            <div class="container">
+                <div class="hero-content" data-aos="fade-up">
+                    <span class="hero-subtitle">MENS TAILORED SUITS</span>
+                    <h1 class="hero-title">Timeless Charcoal Blazer</h1>
+                    <p class="mb-4">Structured double-breasted woolen blazers and trench coats made in Istanbul with premium Turkish fabrics.</p>
+                    <a href="{% url 'shop:shop_grid' %}?category=mens-fashion" class="btn btn-lux">Shop Men's Tailored</a>
+                </div>
+            </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="swiper-slide hero-slide" style="background-image: url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1920&q=80');">
+            <div class="container">
+                <div class="hero-content" data-aos="fade-up">
+                    <span class="hero-subtitle">HIGH PERFORMANCE SNEAKERS</span>
+                    <h1 class="hero-title">Engineered Nike VaporMax</h1>
+                    <p class="mb-4">Lightweight athletic runners built with responsive VaporMax Air cushioning and technical stretch Flyknit upper.</p>
+                    <a href="{% url 'shop:shop_grid' %}?brand=nike" class="btn btn-lux">Shop Activewear</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Swiper controls -->
+    <div class="swiper-pagination"></div>
+</div>
+
+<!-- Shop By Category Section -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-uppercase tracking-wider text-muted font-monospace" style="font-size: 0.75rem;">Premium Collections</span>
+            <h2 class="mt-2 text-dark font-monospace text-uppercase" style="font-size: 1.8rem; letter-spacing: 0.05em;">Shop By Category</h2>
+        </div>
+        <div class="row g-4 justify-content-center" data-aos="fade-up" data-aos-delay="100">
+            {% for cat in categories %}
+                <div class="col-6 col-md-3">
+                    <a href="{% url 'shop:shop_grid' %}?category={{ cat.slug }}" class="category-card">
+                        <div class="category-image-circle">
+                            <img src="{{ cat.image_url }}" alt="{{ cat.name }}">
+                        </div>
+                        <h6 class="category-card-title">{{ cat.name }}</h6>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Tabbed Collections (Featured, Trending, New Arrivals) -->
+<section class="py-5">
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5 border-bottom pb-3" data-aos="fade-up">
+            <h2 class="font-monospace text-uppercase mb-3 mb-md-0" style="font-size: 1.6rem; letter-spacing: 0.05em;">Curated Catalog</h2>
+            <ul class="nav nav-tabs border-0" id="shopCatalogTab" role="tablist" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 active bg-transparent" id="featured-tab" data-bs-toggle="tab" data-bs-target="#featured" type="button" role="tab" aria-controls="featured" aria-selected="true">Featured</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 bg-transparent" id="trending-tab" data-bs-toggle="tab" data-bs-target="#trending" type="button" role="tab" aria-controls="trending" aria-selected="false">Trending</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 bg-transparent" id="new-arrivals-tab" data-bs-toggle="tab" data-bs-target="#new-arrivals" type="button" role="tab" aria-controls="new-arrivals" aria-selected="false">New Arrivals</button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="shopCatalogTabContent" data-aos="fade-up" data-aos-delay="100">
+            <!-- Featured Tab -->
+            <div class="tab-pane fade show active" id="featured" role="tabpanel" aria-labelledby="featured-tab">
+                <div class="row row-cols-2 row-cols-md-4 g-4">
+                    {% for product in featured_products %}
+                        <div class="col">
+                            {% include 'shop/partials/product_card.html' with product=product %}
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center py-5">No featured products available.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- Trending Tab -->
+            <div class="tab-pane fade" id="trending" role="tabpanel" aria-labelledby="trending-tab">
+                <div class="row row-cols-2 row-cols-md-4 g-4">
+                    {% for product in trending_products %}
+                        <div class="col">
+                            {% include 'shop/partials/product_card.html' with product=product %}
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center py-5">No trending products available.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- New Arrivals Tab -->
+            <div class="tab-pane fade" id="new-arrivals" role="tabpanel" aria-labelledby="new-arrivals-tab">
+                <div class="row row-cols-2 row-cols-md-4 g-4">
+                    {% for product in new_arrivals %}
+                        <div class="col">
+                            {% include 'shop/partials/product_card.html' with product=product %}
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center py-5">No new arrivals available.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Flash Sale Section with Countdown Timer -->
+<section class="py-5" style="background-color: var(--lux-peach);">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <span class="text-uppercase tracking-wider text-muted font-monospace mb-2 d-block" style="font-size:0.75rem;">FLASH SALE ALERT</span>
+                <h2 class="display-5 font-monospace text-uppercase text-dark mb-4" style="line-height:1.1; letter-spacing: -0.01em;">Mid-Season Luxury Sale</h2>
+                <p class="text-dark mb-4" style="opacity: 0.85;">Upgrade your wardrobe with our premium cashmere coats, mulberry silk loungewear, and high-performance sneakers at unrepeatable rates. Limited quantities available.</p>
+                
+                <!-- Live Countdown -->
+                <div class="d-flex gap-3 mb-5" id="flash-sale-countdown">
+                    <div class="countdown-box">
+                        <span id="cd-days" class="countdown-number">00</span>
+                        <span class="countdown-label">Days</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span id="cd-hours" class="countdown-number">00</span>
+                        <span class="countdown-label">Hrs</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span id="cd-minutes" class="countdown-number">00</span>
+                        <span class="countdown-label">Mins</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span id="cd-seconds" class="countdown-number">00</span>
+                        <span class="countdown-label">Secs</span>
+                    </div>
+                </div>
+                
+                <a href="{% url 'shop:shop_grid' %}?discount=true" class="btn btn-lux btn-lg">Explore Deals</a>
+            </div>
+            
+            <div class="col-lg-6" data-aos="fade-left">
+                <!-- Swiper Deal Cards -->
+                <div class="row row-cols-2 g-3">
+                    {% for product in deals|slice:":2" %}
+                        <div class="col">
+                            {% include 'shop/partials/product_card.html' with product=product %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Best Sellers & Today's Deals -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="row g-5">
+            <!-- Best Sellers Column -->
+            <div class="col-lg-8" data-aos="fade-up">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                    <h3 class="font-monospace text-uppercase mb-0" style="font-size: 1.4rem;">Best Sellers</h3>
+                    <a href="{% url 'shop:shop_grid' %}?sort=popularity" class="text-dark text-decoration-none" style="font-size:0.8rem; font-weight:600; text-transform:uppercase;">View All <i class="fas fa-arrow-right ms-1" style="font-size:0.75rem;"></i></a>
+                </div>
+                <div class="row row-cols-2 g-4">
+                    {% for product in best_sellers|slice:":4" %}
+                        <div class="col">
+                            {% include 'shop/partials/product_card.html' with product=product %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Top Rated / Side column -->
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                    <h3 class="font-monospace text-uppercase mb-0" style="font-size: 1.4rem;">Top Rated</h3>
+                </div>
+                <div class="d-flex flex-column gap-4">
+                    {% for product in top_rated %}
+                        <div class="d-flex gap-3 align-items-center">
+                            <a href="{% url 'shop:product_detail' product.slug %}" class="flex-shrink-0" style="width:80px; height:100px; overflow:hidden; border-radius:4px; border:1px solid var(--lux-border)">
+                                <img src="{{ product.main_image }}" alt="{{ product.name }}" style="width:100%; height:100%; object-fit:cover;">
+                            </a>
+                            <div class="flex-grow-1">
+                                <span class="text-uppercase text-muted font-monospace" style="font-size: 0.65rem;">{{ product.brand.name }}</span>
+                                <h6 class="mb-1" style="font-family: var(--heading-font); font-size: 0.95rem; font-weight:600;">
+                                    <a href="{% url 'shop:product_detail' product.slug %}" class="text-dark text-decoration-none">{{ product.name }}</a>
+                                </h6>
+                                <div class="text-warning mb-1" style="font-size:0.75rem;">
+                                    <i class="fas fa-star"></i> <span class="text-dark fw-bold ms-1">{{ product.average_rating }}</span>
+                                </div>
+                                <span class="fw-semibold" style="font-size:0.9rem;">
+                                    {% if product.discount_price %}
+                                        <span class="text-danger">${{ product.discount_price }}</span> <span class="text-muted text-decoration-line-through ms-1" style="font-size:0.8rem;">${{ product.price }}</span>
+                                    {% else %}
+                                        ${{ product.price }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Reviews Slider -->
+<section class="py-5" style="background-color: var(--lux-grey-light);">
+    <div class="container py-3">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-uppercase tracking-wider text-muted font-monospace" style="font-size:0.75rem;">WHAT CUSTOMERS SAY</span>
+            <h2 class="mt-2 text-dark font-monospace text-uppercase" style="font-size: 1.8rem; letter-spacing: 0.05em;">Customer Reviews</h2>
+        </div>
+
+        <div class="swiper reviews-slider py-2" data-aos="fade-up" data-aos-delay="100">
+            <div class="swiper-wrapper">
+                {% for review in customer_reviews %}
+                    <div class="swiper-slide p-4 glass-card h-auto d-flex flex-column justify-content-between" style="border-radius:8px;">
+                        <div>
+                            <div class="text-warning mb-3" style="font-size: 0.8rem;">
+                                {% for i in "12345"|make_list %}
+                                    <i class="{% if forloop.counter <= review.rating %}fas{% else %}far{% endif %} fa-star"></i>
+                                {% endfor %}
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; line-height: 1.6; font-style:italic;">"{{ review.comment }}"</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 pt-3 border-top mt-4">
+                            <img src="{{ review.user.profile.avatar_url }}" alt="{{ review.user.username }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-0 text-capitalize" style="font-size:0.9rem; font-weight:600;">{{ review.user.get_full_name|default:review.user.username }}</h6>
+                                <span class="text-muted font-monospace" style="font-size: 0.7rem;">Verified Buyer</span>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="swiper-slide p-5 text-center text-muted">No reviews listed yet. Check back soon.</div>
+                {% endfor %}
+            </div>
+            <!-- Scroll pagination -->
+            <div class="swiper-pagination pt-4"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Instagram Gallery -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="text-uppercase tracking-wider text-muted font-monospace" style="font-size: 0.75rem;">ON SOCIALS</span>
+            <h2 class="mt-2 text-dark font-monospace text-uppercase" style="font-size: 1.8rem; letter-spacing: 0.05em;">#LUXECOLLECTIONS</h2>
+        </div>
+        
+        <div class="row g-3" data-aos="fade-up" data-aos-delay="100">
+            <div class="col-6 col-md-3">
+                <div class="position-relative overflow-hidden rounded group ratio ratio-1x1" style="border: 1px solid var(--lux-border);">
+                    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=400&q=80" alt="Instagram" class="w-100 h-100 object-fit-cover transition duration-500 ease-in-out hover:scale-105">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="position-relative overflow-hidden rounded group ratio ratio-1x1" style="border: 1px solid var(--lux-border);">
+                    <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=400&q=80" alt="Instagram" class="w-100 h-100 object-fit-cover transition duration-500 ease-in-out hover:scale-105">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="position-relative overflow-hidden rounded group ratio ratio-1x1" style="border: 1px solid var(--lux-border);">
+                    <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=400&q=80" alt="Instagram" class="w-100 h-100 object-fit-cover transition duration-500 ease-in-out hover:scale-105">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="position-relative overflow-hidden rounded group ratio ratio-1x1" style="border: 1px solid var(--lux-border);">
+                    <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=400&q=80" alt="Instagram" class="w-100 h-100 object-fit-cover transition duration-500 ease-in-out hover:scale-105">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recently Viewed Items Block -->
+{% if recently_viewed %}
+<section class="py-5" style="border-top: 1px solid var(--lux-border);">
+    <div class="container">
+        <div class="mb-4">
+            <h4 class="font-monospace text-uppercase" style="font-size: 1.2rem; letter-spacing: 0.05em;">Recently Viewed</h4>
+        </div>
+        <div class="row row-cols-2 row-cols-md-4 g-4">
+            {% for product in recently_viewed %}
+                <div class="col">
+                    {% include 'shop/partials/product_card.html' with product=product %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Quick View Modal (Global Bootstrap Modal) -->
+<div class="modal fade" id="quickViewModal" tabindex="-1" aria-labelledby="quickViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 glass-card">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-4">
+                    <!-- Image -->
+                    <div class="col-md-6">
+                        <img src="" id="qv-product-img" alt="Product Name" class="img-fluid rounded w-100" style="height:350px; object-fit:cover;">
+                    </div>
+                    <!-- Details -->
+                    <div class="col-md-6 d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="text-uppercase text-muted font-monospace" style="font-size: 0.7rem;" id="qv-product-brand">Brand</span>
+                            <h4 class="my-1 text-dark" id="qv-product-name" style="font-family: var(--heading-font);">Product Name</h4>
+                            <span class="text-uppercase text-muted font-monospace d-block mb-3" style="font-size: 0.65rem;">Category: <span id="qv-product-category">Default</span></span>
+                            
+                            <h5 id="qv-product-price" class="text-dark fw-bold mb-3">$0.00</h5>
+                            <p class="text-muted" style="font-size:0.8rem; line-height:1.6;" id="qv-product-description">Description goes here...</p>
+                            
+                            <form action="{% url 'cart:cart_add_ajax' %}" method="POST" id="qv-cart-form" class="mt-4">
+                                {% csrf_token %}
+                                <input type="hidden" name="product_id" value="">
+                                
+                                <!-- Dynamic Variants -->
+                                <div id="qv-colors-section" class="mb-3">
+                                    <label class="text-uppercase font-monospace text-muted mb-2 d-block" style="font-size: 0.7rem;">Color</label>
+                                    <div id="qv-colors-container" class="d-flex align-items-center"></div>
+                                </div>
+                                <div id="qv-sizes-section" class="mb-3">
+                                    <label class="text-uppercase font-monospace text-muted mb-2 d-block" style="font-size: 0.7rem;">Size</label>
+                                    <div id="qv-sizes-container" class="d-flex align-items-center"></div>
+                                </div>
+
+                                <div class="d-flex gap-2 align-items-center mt-4">
+                                    <div class="input-group" style="width: 100px; border: 1px solid var(--lux-border);">
+                                        <input type="number" name="quantity" class="form-control text-center py-2 border-0" value="1" min="1" max="10" style="font-size:0.85rem;">
+                                    </div>
+                                    <button type="submit" class="btn btn-lux flex-grow-1 py-2">Add To Bag</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="mt-4 border-top pt-3">
+                            <a href="#" id="qv-product-view-btn" class="text-dark text-decoration-none" style="font-size:0.8rem; font-weight:600; text-transform:uppercase;">
+                                View Full Details <i class="fas fa-arrow-right ms-1" style="font-size:0.75rem;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize Swiper Hero Slider
+    new Swiper('.hero-slider', {
+        loop: true,
+        autoplay: {
+            delay: 5000,
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        effect: 'fade',
+        fadeEffect: {
+            crossFade: true
+        }
+    });
+
+    // Initialize Swiper Testimonial Slider
+    new Swiper('.reviews-slider', {
+        loop: true,
+        slidesPerView: 1,
+        spaceBetween: 24,
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        breakpoints: {
+            768: {
+                slidesPerView: 2,
+            },
+            992: {
+                slidesPerView: 3,
+            }
+        }
+    });
+
+    // Intercept Quick View cart submissions and add ajax toasts
+    document.getElementById('qv-cart-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showToast(data.message, 'success');
+                // Close modal
+                bootstrap.Modal.getInstance(document.getElementById('quickViewModal')).hide();
+                // Update cart counts in UI
+                updateCartCounts(data.cart_count, data.cart_total, data.html_content);
+            } else {
+                showToast(data.message || 'Error adding product', 'error');
+            }
+        })
+        .catch(err => {
+            showToast('Something went wrong', 'error');
+        });
+    });
+
+    function updateCartCounts(count, total, htmlContent) {
+        // Update header badges
+        const badges = document.querySelectorAll('[title="Shopping Cart"] .badge');
+        badges.forEach(badge => {
+            badge.innerText = count;
+        });
+
+        // Update offcanvas container html
+        const cartSidebarBody = document.querySelector('#cartSidebar .offcanvas-body');
+        if (cartSidebarBody && htmlContent) {
+            cartSidebarBody.innerHTML = htmlContent;
+        }
+    }
+</script>
+{% endblock %}

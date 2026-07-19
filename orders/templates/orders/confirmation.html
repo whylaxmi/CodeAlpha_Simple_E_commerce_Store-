@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium Success Checkmark Animation */
+    .success-checkmark {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 30px;
+    }
+    .success-checkmark .check-icon {
+        width: 80px;
+        height: 80px;
+        position: relative;
+        border-radius: 50%;
+        box-sizing: content-box;
+        border: 4px solid #4CAF50;
+    }
+    .success-checkmark .check-icon::before, .success-checkmark .check-icon::after {
+        content: '';
+        height: 100px;
+        position: absolute;
+        background: var(--lux-canvas);
+        transform: rotate(-45deg);
+    }
+    .success-checkmark .check-icon::before {
+        width: 30px;
+        top: 37px;
+        left: -9px;
+        transform-origin: 100% 50%;
+        border-radius: 100px 0 0 100px;
+    }
+    .success-checkmark .check-icon::after {
+        width: 60px;
+        top: 46px;
+        left: 30px;
+        transform-origin: 0 50%;
+        border-radius: 0 100px 100px 0;
+    }
+    .success-checkmark .check-icon .icon-line {
+        height: 5px;
+        background-color: #4CAF50;
+        display: block;
+        border-radius: 2px;
+        position: absolute;
+        z-index: 10;
+    }
+    .success-checkmark .check-icon .icon-line.line-tip {
+        width: 25px;
+        left: 14px;
+        top: 46px;
+        transform: rotate(45deg);
+        animation: icon-line-tip 0.75s;
+    }
+    .success-checkmark .check-icon .icon-line.line-long {
+        width: 47px;
+        right: 8px;
+        top: 38px;
+        transform: rotate(-45deg);
+        animation: icon-line-long 0.75s;
+    }
+    .success-checkmark .check-icon .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 4px solid rgba(76, 175, 80, .5);
+        box-sizing: content-box;
+        position: absolute;
+        left: -4px;
+        top: -4px;
+        z-index: 9;
+    }
+    .success-checkmark .check-icon .icon-fix {
+        width: 5px;
+        height: 85px;
+        background-color: var(--lux-canvas);
+        position: absolute;
+        left: 28px;
+        top: 8px;
+        z-index: 1;
+        transform: rotate(-45deg);
+    }
+    @keyframes icon-line-tip {
+        0% { width: 0; left: 1px; top: 19px; }
+        54% { width: 0; left: 1px; top: 19px; }
+        70% { width: 50px; left: -8px; top: 37px; }
+        84% { width: 17px; left: 21px; top: 48px; }
+        100% { width: 25px; left: 14px; top: 46px; }
+    }
+    @keyframes icon-line-long {
+        0% { width: 0; right: 46px; top: 54px; }
+        65% { width: 0; right: 46px; top: 54px; }
+        84% { width: 55px; right: 0px; top: 35px; }
+        100% { width: 47px; right: 8px; top: 38px; }
+    }
+
+    /* Confetti Styles */
+    .confetti-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 999;
+        overflow: hidden;
+    }
+    .confetti-piece {
+        position: absolute;
+        width: 8px;
+        height: 16px;
+        background-color: #ffd300;
+        opacity: 0.85;
+        animation: fall 3s infinite linear;
+    }
+    @keyframes fall {
+        0% { top: -20px; transform: rotate(0deg); }
+        100% { top: 105vh; transform: rotate(350deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Confetti Animations wrapper -->
+<div class="confetti-container" id="confetti"></div>
+
+<div class="container py-5 text-center" style="max-width: 600px;" data-aos="zoom-in">
+    <!-- Icon animation -->
+    <div class="success-checkmark">
+        <div class="check-icon">
+            <div class="icon-line line-tip"></div>
+            <div class="icon-line line-long"></div>
+            <div class="icon-circle"></div>
+            <div class="icon-fix"></div>
+        </div>
+    </div>
+
+    <span class="text-uppercase tracking-wider text-muted font-monospace mb-2 d-block" style="font-size:0.75rem;">TRANSACTION SUCCESSFUL</span>
+    <h2 class="font-monospace text-uppercase text-dark mb-4">Thank You For Your Order</h2>
+    
+    <p class="text-muted mb-5" style="font-size:0.9rem; line-height: 1.6;">
+        Your transaction was processed successfully. A confirmation email with shipping coordinates has been sent. Your tracking details are available below.
+    </p>
+
+    <!-- Details Box -->
+    <div class="glass-card p-4 text-start mb-5">
+        <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size:0.85rem;">
+            <span class="text-muted">Tracking Code</span>
+            <strong class="font-monospace text-dark">{{ order.tracking_number }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size:0.85rem;">
+            <span class="text-muted">Payment Type</span>
+            <span class="text-dark text-uppercase">{{ order.get_payment_method_display }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size:0.85rem;">
+            <span class="text-muted">Delivery Address</span>
+            <span class="text-dark text-end" style="max-width: 250px;">{{ order.shipping_address.street_address }}, {{ order.shipping_address.city }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center" style="font-size:0.85rem;">
+            <span class="text-muted">Grand Amount Paid</span>
+            <strong class="fs-5 text-dark" style="font-family: var(--heading-font);">${{ order.final_total }}</strong>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+        <a href="{% url 'orders:invoice_page' order.tracking_number %}" class="btn btn-lux-outline py-2 px-4" target="_blank">
+            <i class="fas fa-file-invoice me-2"></i>View Invoice
+        </a>
+        <a href="{% url 'orders:track_order' %}?tracking_number={{ order.tracking_number }}" class="btn btn-lux-peach py-2 px-4">
+            <i class="fas fa-shipping-fast me-2"></i>Track Shipment
+        </a>
+        <a href="{% url 'shop:shop_grid' %}" class="btn btn-lux py-2 px-4">
+            Continue Shopping
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Create Confetti pieces programmatically
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('confetti');
+        const colors = ['#FFEDE3', '#FF7A5A', '#111111', '#FFD166', '#06D6A0', '#118AB2'];
+        
+        for (let i = 0; i < 80; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            
+            // Random attributes
+            piece.style.left = Math.random() * 100 + 'vw';
+            piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDelay = Math.random() * 2 + 's';
+            piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            piece.style.width = (Math.random() * 6 + 6) + 'px';
+            piece.style.height = (Math.random() * 12 + 10) + 'px';
+            
+            container.appendChild(piece);
+        }
+
+        // Clean up confetti after 6 seconds to prevent lag
+        setTimeout(() => {
+            container.style.opacity = '0';
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 1000);
+        }, 6000);
+    });
+</script>
+{% endblock %}

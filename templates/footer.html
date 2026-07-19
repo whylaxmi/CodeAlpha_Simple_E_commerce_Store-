@@ -1,0 +1,81 @@
+<!-- Premium Footer -->
+<footer class="pt-5 pb-4 mt-5" style="background-color: var(--lux-grey-light); border-top: 1px solid var(--lux-border);">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Brand Column -->
+            <div class="col-lg-3 col-md-6">
+                <h5 class="logo-brand mb-3" href="{% url 'core:home' %}">LUXE</h5>
+                <p class="text-muted mb-4" style="font-size:0.8rem; line-height: 1.6;">
+                    Curated luxury clothing, footwear, and accessories designed for the modern lifestyle. Apple-level precision, Zara minimalism, Nike comfort.
+                </p>
+                <div class="d-flex gap-3 mb-3">
+                    <a href="#" class="text-dark"><i class="fab fa-instagram fa-lg"></i></a>
+                    <a href="#" class="text-dark"><i class="fab fa-facebook-f fa-lg"></i></a>
+                    <a href="#" class="text-dark"><i class="fab fa-twitter fa-lg"></i></a>
+                    <a href="#" class="text-dark"><i class="fab fa-pinterest fa-lg"></i></a>
+                </div>
+            </div>
+
+            <!-- Shop Directory -->
+            <div class="col-lg-2 col-md-6">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3" style="font-size:0.75rem; letter-spacing: 0.1em; color: var(--lux-text-dark);">Shop Directory</h6>
+                <ul class="list-unstyled" style="font-size:0.8rem;">
+                    {% for cat in nav_categories %}
+                        <li class="mb-2"><a href="{% url 'shop:shop_grid' %}?category={{ cat.slug }}" class="text-muted text-decoration-none text-capitalize">{{ cat.name }}</a></li>
+                    {% endfor %}
+                    <li class="mb-2"><a href="{% url 'shop:shop_grid' %}" class="text-muted text-decoration-none">All Collections</a></li>
+                </ul>
+            </div>
+
+            <!-- Customer Service -->
+            <div class="col-lg-2 col-md-6">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3" style="font-size:0.75rem; letter-spacing: 0.1em; color: var(--lux-text-dark);">Customer Care</h6>
+                <ul class="list-unstyled" style="font-size:0.8rem;">
+                    <li class="mb-2"><a href="{% url 'core:contact' %}" class="text-muted text-decoration-none">Contact Us</a></li>
+                    <li class="mb-2"><a href="{% url 'core:faq' %}" class="text-muted text-decoration-none">FAQs & Help</a></li>
+                    <li class="mb-2"><a href="{% url 'core:return_policy' %}" class="text-muted text-decoration-none">Returns & Exchanges</a></li>
+                    <li class="mb-2"><a href="{% url 'core:shipping_policy' %}" class="text-muted text-decoration-none">Shipping & Delivery</a></li>
+                </ul>
+            </div>
+
+            <!-- Legal Documents -->
+            <div class="col-lg-2 col-md-6">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3" style="font-size:0.75rem; letter-spacing: 0.1em; color: var(--lux-text-dark);">Legal</h6>
+                <ul class="list-unstyled" style="font-size:0.8rem;">
+                    <li class="mb-2"><a href="{% url 'core:privacy_policy' %}" class="text-muted text-decoration-none">Privacy Policy</a></li>
+                    <li class="mb-2"><a href="{% url 'core:terms_conditions' %}" class="text-muted text-decoration-none">Terms of Service</a></li>
+                    <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Cookie Settings</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div class="col-lg-3 col-md-6">
+                <h6 class="text-uppercase tracking-wider fw-bold mb-3" style="font-size:0.75rem; letter-spacing: 0.1em; color: var(--lux-text-dark);">Stay Connected</h6>
+                <p class="text-muted" style="font-size:0.75rem; line-height: 1.5;">Subscribe to receive updates, exclusive deals, and collection launches.</p>
+                <form action="{% url 'core:contact' %}" method="POST" class="mt-3">
+                    {% csrf_token %}
+                    <div class="input-group" style="border: 1px solid var(--lux-border); overflow:hidden;">
+                        <input type="email" name="email" class="form-control border-0 rounded-0 ps-3" placeholder="Your email address" style="font-size:0.8rem; background: var(--lux-bg);" required>
+                        <button type="submit" class="btn btn-dark rounded-0 px-3" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Join</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <hr class="my-4" style="border-color: var(--lux-border);">
+
+        <!-- Bottom Footer -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <span class="text-muted" style="font-size:0.75rem;">&copy; 2026 LUXE E-Commerce. All rights reserved. Designed with precision.</span>
+            
+            <!-- Payment Icons -->
+            <div class="d-flex gap-3 text-muted" style="font-size: 1.2rem;">
+                <i class="fab fa-cc-visa" title="Visa"></i>
+                <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+                <i class="fab fa-cc-amex" title="American Express"></i>
+                <i class="fab fa-cc-paypal" title="Paypal"></i>
+                <i class="fab fa-cc-apple-pay" title="Apple Pay"></i>
+            </div>
+        </div>
+    </div>
+</footer>

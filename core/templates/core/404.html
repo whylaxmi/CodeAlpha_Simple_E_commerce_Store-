@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found | LUXE{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center my-5" data-aos="zoom-in">
+    <h1 class="display-1 font-monospace text-uppercase text-dark mb-3">404</h1>
+    <h3 class="font-monospace text-uppercase text-muted mb-4" style="letter-spacing: 0.1em; font-size: 1.2rem;">Collection Not Found</h3>
+    <p class="text-muted mb-5 mx-auto" style="max-width: 500px; font-size: 0.9rem; line-height: 1.6;">
+        The page you are looking for does not exist or has been archived. Check your request URL or navigate back to discover our luxury catalogs.
+    </p>
+    <a href="{% url 'core:home' %}" class="btn btn-lux px-4 py-3">Return To Home</a>
+</div>
+{% endblock %}

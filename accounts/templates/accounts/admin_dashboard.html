@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Store Management | LUXE{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="py-4 border-bottom mb-5" style="background-color: var(--lux-grey-light);">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <span class="text-uppercase tracking-wider text-muted font-monospace" style="font-size:0.75rem;">STAFF ONLY</span>
+            <h1 class="font-monospace text-uppercase mb-0 mt-1" style="font-size: 1.8rem; letter-spacing: 0.05em;">Store Administration</h1>
+        </div>
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-lux-outline btn-sm py-2">Customer Dashboard</a>
+    </div>
+</div>
+
+<div class="container py-2">
+    <!-- Key Analytics Cards -->
+    <div class="row g-4 mb-5" data-aos="fade-up">
+        <div class="col-md-6 col-lg-4">
+            <div class="admin-card border-start border-4 border-success d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted text-uppercase font-monospace d-block mb-1" style="font-size:0.65rem;">Gross Revenue</span>
+                    <h3 class="fw-bold mb-0" style="font-family: var(--heading-font);">${{ gross_revenue }}</h3>
+                </div>
+                <i class="fas fa-dollar-sign text-success fs-3 opacity-50"></i>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="admin-card border-start border-4 border-primary d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted text-uppercase font-monospace d-block mb-1" style="font-size:0.65rem;">Total Sales (Paid)</span>
+                    <h3 class="fw-bold mb-0" style="font-family: var(--heading-font);">{{ total_sales }}</h3>
+                </div>
+                <i class="fas fa-shopping-bag text-primary fs-3 opacity-50"></i>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="admin-card border-start border-4 border-warning d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted text-uppercase font-monospace d-block mb-1" style="font-size:0.65rem;">Low Stock Alerts</span>
+                    <h3 class="fw-bold mb-0 text-warning" style="font-family: var(--heading-font);">{{ low_stock_count }}</h3>
+                </div>
+                <i class="fas fa-exclamation-triangle text-warning fs-3 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row with Chart & Quick low stock logs -->
+    <div class="row g-5 mb-5">
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="glass-card p-4">
+                <h5 class="font-monospace text-uppercase mb-4" style="font-size: 1rem; letter-spacing:0.05em;">Sales & Revenue Analytics</h5>
+                <!-- Chart canvas -->
+                <canvas id="salesChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="font-monospace text-uppercase mb-3" style="font-size: 1rem; letter-spacing:0.05em; color:var(--lux-coral);">Low Stock Warnings</h5>
+                    <div class="d-flex flex-column gap-3 overflow-y-auto pr-2" style="max-height:220px;">
+                        {% for product in low_stock_products %}
+                            <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+                                <div style="max-width: 180px;">
+                                    <h6 class="mb-0" style="font-size:0.85rem; font-weight:600;">{{ product.name }}</h6>
+                                    <span class="text-muted font-monospace" style="font-size:0.65rem;">SKU: {{ product.sku }}</span>
+                                </div>
+                                <span class="badge bg-danger rounded" style="font-size:0.75rem;">Stock: {{ product.stock }}</span>
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-4 text-muted" style="font-size:0.85rem;">All products have healthy inventory!</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Operations Sections (Tab panels) -->
+    <div class="row" data-aos="fade-up">
+        <div class="col-12">
+            <ul class="nav nav-tabs border-bottom mb-4" id="adminTabs" role="tablist" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 active bg-transparent py-3 text-dark" id="orders-admin-tab" data-bs-toggle="tab" data-bs-target="#orders-admin" type="button" role="tab" aria-controls="orders-admin" aria-selected="true">Orders ({{ orders|length }})</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 bg-transparent py-3 text-dark" id="inventory-admin-tab" data-bs-toggle="tab" data-bs-target="#inventory-admin" type="button" role="tab" aria-controls="inventory-admin" aria-selected="false">Inventory</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 bg-transparent py-3 text-dark" id="coupons-admin-tab" data-bs-toggle="tab" data-bs-target="#coupons-admin" type="button" role="tab" aria-controls="coupons-admin" aria-selected="false">Coupons</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link border-0 bg-transparent py-3 text-dark" id="reviews-admin-tab" data-bs-toggle="tab" data-bs-target="#reviews-admin" type="button" role="tab" aria-controls="reviews-admin" aria-selected="false">Reviews</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="adminTabsContent">
+                <!-- Tab: Orders Management -->
+                <div class="tab-pane fade show active" id="orders-admin" role="tabpanel" aria-labelledby="orders-admin-tab">
+                    <div class="table-responsive shadow-sm border rounded">
+                        <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                            <thead class="table-light text-uppercase font-monospace" style="font-size: 0.7rem;">
+                                <tr>
+                                    <th scope="col" class="ps-4">Code</th>
+                                    <th scope="col">Customer</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Total Paid</th>
+                                    <th scope="col">Payment Method</th>
+                                    <th scope="col">Tracking Status</th>
+                                    <th scope="col" class="text-end pe-4">Update Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for o in orders %}
+                                    <tr>
+                                        <td class="ps-4 fw-bold font-monospace">{{ o.tracking_number }}</td>
+                                        <td>{{ o.user.username }}</td>
+                                        <td>{{ o.created_at|date:"M d, Y" }}</td>
+                                        <td class="fw-semibold">${{ o.final_total }}</td>
+                                        <td class="text-uppercase">{{ o.get_payment_method_display }}</td>
+                                        <td>
+                                            <span class="badge py-1 px-2 text-uppercase tracking-wider {% if o.order_status == 'delivered' %}bg-success{% elif o.order_status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}" style="font-size:0.6rem;">
+                                                {{ o.get_order_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <form action="{% url 'accounts:admin_update_order_status' o.id %}" method="POST" class="d-inline-flex gap-2 align-items-center">
+                                                {% csrf_token %}
+                                                <select name="status" class="form-select form-select-sm" style="font-size:0.75rem; background-color: var(--lux-bg);">
+                                                    <option value="pending" {% if o.order_status == 'pending' %}selected{% endif %}>Pending</option>
+                                                    <option value="processing" {% if o.order_status == 'processing' %}selected{% endif %}>Processing</option>
+                                                    <option value="shipped" {% if o.order_status == 'shipped' %}selected{% endif %}>Shipped</option>
+                                                    <option value="delivered" {% if o.order_status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                                    <option value="cancelled" {% if o.order_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-dark btn-sm font-monospace py-1" style="font-size:0.65rem;">Save</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab: Inventory Operations -->
+                <div class="tab-pane fade" id="inventory-admin" role="tabpanel" aria-labelledby="inventory-admin-tab">
+                    <div class="table-responsive shadow-sm border rounded">
+                        <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                            <thead class="table-light text-uppercase font-monospace" style="font-size: 0.7rem;">
+                                <tr>
+                                    <th scope="col" class="ps-4">Product Name</th>
+                                    <th scope="col">Brand</th>
+                                    <th scope="col">SKU</th>
+                                    <th scope="col">Current Price</th>
+                                    <th scope="col">Stock Level</th>
+                                    <th scope="col" class="text-end pe-4">Save Inventory</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-semibold">{{ product.name }}</div>
+                                            <small class="text-muted text-capitalize">{{ product.category.name }}</small>
+                                        </td>
+                                        <td>{{ product.brand.name }}</td>
+                                        <td class="font-monospace text-muted">{{ product.sku }}</td>
+                                        <td class="fw-semibold">${{ product.current_price }}</td>
+                                        <td>
+                                            <span class="badge {% if product.stock <= 10 %}bg-danger{% else %}bg-success{% endif %}" style="font-size:0.75rem;">
+                                                {{ product.stock }} units
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <form action="{% url 'accounts:admin_update_stock' product.id %}" method="POST" class="d-inline-flex gap-2 align-items-center">
+                                                {% csrf_token %}
+                                                <input type="number" name="stock" class="form-control form-control-sm text-center" value="{{ product.stock }}" min="0" max="1000" style="width: 70px; background-color: var(--lux-bg);">
+                                                <button type="submit" class="btn btn-dark btn-sm font-monospace py-1" style="font-size:0.65rem;">Update</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab: Coupons Management -->
+                <div class="tab-pane fade" id="coupons-admin" role="tabpanel" aria-labelledby="coupons-admin-tab">
+                    <div class="row g-4">
+                        <!-- Left: Form to create new coupon -->
+                        <div class="col-md-4">
+                            <div class="glass-card p-4">
+                                <h6 class="text-uppercase tracking-wider font-monospace mb-3" style="font-size: 0.75rem;">Create Coupon</h6>
+                                <form action="{% url 'accounts:admin_create_coupon' %}" method="POST">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Coupon Code</label>
+                                        <input type="text" name="code" class="form-control rounded-0" placeholder="SUMMER50" required style="background-color: var(--lux-bg); font-size:0.85rem;">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Discount Type</label>
+                                        <select name="discount_type" class="form-select rounded-0" style="background-color: var(--lux-bg); font-size:0.85rem;">
+                                            <option value="percentage">Percentage (%)</option>
+                                            <option value="flat">Flat Cash ($)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Discount Amount</label>
+                                        <input type="number" name="amount" class="form-control rounded-0" min="1" step="any" required style="background-color: var(--lux-bg); font-size:0.85rem;">
+                                    </div>
+                                    <button type="submit" class="btn btn-lux w-100 py-2">Add Coupon</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Right: List of coupons -->
+                        <div class="col-md-8">
+                            <div class="table-responsive shadow-sm border rounded">
+                                <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                                    <thead class="table-light text-uppercase font-monospace" style="font-size: 0.7rem;">
+                                        <tr>
+                                            <th scope="col" class="ps-4">Code</th>
+                                            <th scope="col">Type</th>
+                                            <th scope="col">Discount</th>
+                                            <th scope="col">Validity</th>
+                                            <th scope="col" class="text-end pe-4">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for c in coupons %}
+                                            <tr>
+                                                <td class="ps-4 fw-bold font-monospace">{{ c.code }}</td>
+                                                <td class="text-capitalize">{{ c.get_discount_type_display }}</td>
+                                                <td class="fw-semibold">
+                                                    {% if c.discount_type == 'percentage' %}{{ c.discount_amount }}%{% else %}${{ c.discount_amount }}{% endif %}
+                                                </td>
+                                                <td style="font-size:0.75rem;">{{ c.valid_from|date:"M d" }} - {{ c.valid_to|date:"M d, Y" }}</td>
+                                                <td class="text-end pe-4">
+                                                    <span class="badge {% if c.active %}bg-success{% else %}bg-secondary{% endif %}" style="font-size:0.7rem;">
+                                                        {% if c.active %}Active{% else %}Inactive{% endif %}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Reviews Moderation -->
+                <div class="tab-pane fade" id="reviews-admin" role="tabpanel" aria-labelledby="reviews-admin-tab">
+                    <div class="d-flex flex-column gap-3">
+                        {% for r in reviews %}
+                            <div class="card p-3 border rounded d-flex flex-row justify-content-between align-items-center" style="background:var(--lux-bg); font-size:0.85rem;">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <strong class="text-dark">{{ r.product.name }}</strong> &bull; 
+                                        <span class="text-muted">User: @{{ r.user.username }}</span>
+                                        <span class="text-warning font-monospace" style="font-size:0.75rem;"><i class="fas fa-star me-1"></i>{{ r.rating }}/5</span>
+                                    </div>
+                                    <p class="text-muted mb-0" style="line-height:1.4;">"{{ r.comment }}"</p>
+                                </div>
+                                <form action="{% url 'accounts:admin_moderate_review' r.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger font-monospace py-1 px-3 text-uppercase" style="font-size:0.7rem;">Remove</button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-5 border rounded text-muted">No reviews submitted in system yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Initialize Admin Analytics Sales Chart
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        
+        // Mock data representing chronological sales trends
+        const salesData = {
+            labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July'],
+            datasets: [{
+                label: 'Gross Sales Revenue ($)',
+                data: [1200, 1900, 3200, 5000, 4800, 7200, {{ gross_revenue }}],
+                borderColor: '#FF7A5A',
+                backgroundColor: 'rgba(255, 122, 90, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3
+            }]
+        };
+
+        new Chart(ctx, {
+            type: 'line',
+            data: salesData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

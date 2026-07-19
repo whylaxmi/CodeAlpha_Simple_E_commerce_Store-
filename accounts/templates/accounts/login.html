@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Log In | LUXE{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center py-4" data-aos="zoom-in">
+        <div class="col-md-5">
+            <div class="glass-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="text-uppercase tracking-wider text-muted font-monospace" style="font-size:0.75rem;">WELCOME BACK</span>
+                    <h2 class="font-monospace text-uppercase text-dark mt-2 mb-1" style="font-size:1.6rem; letter-spacing:0.05em;">Log In</h2>
+                    <p class="text-muted" style="font-size:0.8rem;">Access your luxury dashboard and orders</p>
+                </div>
+
+                <form method="POST" action="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label font-monospace text-uppercase text-muted" style="font-size: 0.7rem;">Username</label>
+                        <input type="text" name="username" class="form-control rounded-0 py-2 ps-3" placeholder="Enter your username" required style="background:var(--lux-bg); font-size:0.85rem;">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label font-monospace text-uppercase text-muted mb-0" style="font-size: 0.7rem;">Password</label>
+                            <a href="{% url 'accounts:forgot_password' %}" class="text-muted text-decoration-underline" style="font-size: 0.75rem;">Forgot?</a>
+                        </div>
+                        <input type="password" name="password" class="form-control rounded-0 py-2 ps-3" placeholder="Enter your password" required style="background:var(--lux-bg); font-size:0.85rem;">
+                    </div>
+
+                    <button type="submit" class="btn btn-lux w-100 py-2 mt-4 font-monospace tracking-wider text-uppercase" style="font-size:0.8rem;">Sign In</button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <span class="text-muted" style="font-size:0.8rem;">New shopper?</span>
+                    <a href="{% url 'accounts:register' %}" class="text-dark fw-bold text-decoration-underline ms-1" style="font-size:0.8rem;">Create An Account</a>
+                </div>
+                
+                <div class="mt-4 border-top pt-3 text-center">
+                    <p class="text-muted mb-0" style="font-size: 0.7rem;">Demo credentials: User: <code>admin</code> / Password: <code>admin123</code></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Bag | LUXE{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="py-4 border-bottom mb-5" style="background-color: var(--lux-grey-light);">
+    <div class="container">
+        <h1 class="font-monospace text-uppercase mb-0" style="font-size: 1.8rem; letter-spacing: 0.05em;">Your Shopping Bag</h1>
+    </div>
+</div>
+
+<div class="container py-2">
+    {% if cart_items %}
+        <div class="row g-5">
+            <!-- Items Column -->
+            <div class="col-lg-8" data-aos="fade-right">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                    <span class="text-uppercase tracking-wider fw-bold text-muted" style="font-size: 0.75rem;">Item Description</span>
+                    <span class="text-uppercase tracking-wider fw-bold text-muted d-none d-md-inline" style="font-size: 0.75rem;">Subtotal</span>
+                </div>
+                
+                <div class="d-flex flex-column gap-4">
+                    {% for item in cart_items %}
+                        <div class="row align-items-center g-3 pb-4 border-bottom">
+                            <!-- Product Image -->
+                            <div class="col-3 col-md-2">
+                                <img src="{{ item.product.main_image }}" alt="{{ item.product.name }}" class="rounded img-fluid" style="height: 110px; object-fit: cover;">
+                            </div>
+                            <!-- Product Info -->
+                            <div class="col-9 col-md-5">
+                                <span class="text-uppercase text-muted font-monospace" style="font-size: 0.65rem;">{{ item.product.brand.name }}</span>
+                                <h5 class="mb-1" style="font-family: var(--heading-font); font-size: 1.1rem; font-weight:600;">
+                                    <a href="{% url 'shop:product_detail' item.product.slug %}" class="text-dark text-decoration-none">{{ item.product.name }}</a>
+                                </h5>
+                                <p class="text-muted mb-2" style="font-size:0.75rem;">
+                                    {% if item.variant %}
+                                        Color: {{ item.variant.color }}{% if item.variant.size %} / Size: {{ item.variant.size }}{% endif %}
+                                    {% else %}
+                                        Standard Style
+                                    {% endif %}
+                                </p>
+                                <!-- Save for Later Mock link -->
+                                <a href="#" onclick="showToast('Item saved for later (mock)', 'info'); return false;" class="text-muted text-decoration-underline" style="font-size:0.75rem;">Save For Later</a>
+                            </div>
+                            <!-- Product Qty Form -->
+                            <div class="col-6 col-md-3">
+                                <form action="{% url 'cart:cart_update' item.id %}" method="POST" class="d-flex align-items-center">
+                                    {% csrf_token %}
+                                    <div class="input-group" style="width: 110px; border: 1px solid var(--lux-border);">
+                                        <input type="number" name="quantity" class="form-control text-center border-0 py-1" value="{{ item.quantity }}" min="1" max="10" style="font-size:0.8rem; background:transparent;" onchange="this.form.submit()">
+                                        <button type="submit" class="btn btn-link text-dark py-1 px-2 border-0" title="Update Quantity" style="font-size:0.75rem;"><i class="fas fa-sync-alt"></i></button>
+                                    </div>
+                                </form>
+                            </div>
+                            <!-- Product Total & Actions -->
+                            <div class="col-6 col-md-2 text-md-end d-flex d-md-block justify-content-between align-items-center">
+                                <div class="fw-bold mb-0 mb-md-2" style="font-family: var(--heading-font); font-size: 1.05rem;">
+                                    ${{ item.subtotal }}
+                                </div>
+                                <form action="{% url 'cart:cart_remove' item.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-link text-danger p-0" title="Remove Item" style="font-size:0.8rem;">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Summary Column -->
+            <div class="col-lg-4" data-aos="fade-left">
+                <div class="glass-card p-4">
+                    <h4 class="font-monospace text-uppercase mb-4" style="font-size:1.1rem; letter-spacing:0.05em;">Order Summary</h4>
+                    
+                    <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-semibold">${{ cart_total }}</span>
+                    </div>
+
+                    {% if coupon %}
+                        <div class="d-flex justify-content-between mb-2 text-success" style="font-size:0.85rem;">
+                            <span>Discount ({{ coupon.code }})</span>
+                            <span>-${{ discount }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                        <span class="text-muted">Estimated Shipping</span>
+                        <span class="fw-semibold">{% if shipping == 0 %}Free{% else %}${{ shipping }}{% endif %}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3" style="font-size:0.85rem;">
+                        <span class="text-muted">Sales Tax (8%)</span>
+                        <span class="fw-semibold">${{ tax }}</span>
+                    </div>
+
+                    <hr class="my-3" style="border-color: var(--lux-border);">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="font-monospace text-uppercase fw-bold" style="font-size: 0.9rem;">Estimated Total</span>
+                        <span class="fs-4 fw-bold" style="font-family: var(--heading-font);">${{ grand_total }}</span>
+                    </div>
+
+                    <!-- Coupon Form -->
+                    <div class="mb-4 pt-2">
+                        {% if coupon %}
+                            <div class="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 rounded-0" style="font-size:0.75rem;">
+                                <span>Coupon <strong>{{ coupon.code }}</strong> applied!</span>
+                                <a href="{% url 'cart:remove_coupon' %}" class="text-decoration-none text-danger"><i class="fas fa-times-circle"></i></a>
+                            </div>
+                        {% else %}
+                            <form action="{% url 'cart:apply_coupon' %}" method="POST">
+                                {% csrf_token %}
+                                <div class="input-group" style="border: 1px solid var(--lux-border); overflow:hidden;">
+                                    <input type="text" name="coupon_code" class="form-control border-0 rounded-0 ps-3 py-2" placeholder="Promo Code" style="font-size:0.8rem; background: var(--lux-bg);" required>
+                                    <button type="submit" class="btn btn-dark rounded-0 px-3" style="font-size:0.75rem; text-transform:uppercase;">Apply</button>
+                                </div>
+                            </form>
+                            <span class="text-muted mt-1 d-block" style="font-size:0.65rem;">Try: <strong>WELCOME50</strong> ($50 flat) or <strong>LUXURY20</strong> (20% off)</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'orders:checkout' %}" class="btn btn-lux py-2 text-center">Proceed to Checkout</a>
+                        <a href="{% url 'shop:shop_grid' %}" class="btn btn-lux-outline py-2 text-center">Continue Shopping</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5" data-aos="fade-up">
+            <i class="fas fa-shopping-bag text-muted mb-4" style="font-size: 4rem; opacity: 0.25;"></i>
+            <h3 class="font-monospace text-uppercase mb-2">Your Bag is Empty</h3>
+            <p class="text-muted mb-4" style="font-size: 0.9rem;">You haven't added any luxury items to your shopping bag yet.</p>
+            <a href="{% url 'shop:shop_grid' %}" class="btn btn-lux btn-lg">Shop Our Collections</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

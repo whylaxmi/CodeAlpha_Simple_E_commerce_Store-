@@ -1,0 +1,29 @@
+<!-- Mobile Bottom Navigation -->
+<div class="mobile-bottom-nav d-flex d-lg-none">
+    <a href="{% url 'core:home' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+    </a>
+    <a href="{% url 'shop:shop_grid' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'shop_grid' %}active{% endif %}">
+        <i class="fas fa-search"></i>
+        <span>Explore</span>
+    </a>
+    <a href="{% url 'cart:wishlist_view' %}" class="mobile-nav-item">
+        <i class="far fa-heart"></i>
+        <span>Wishlist</span>
+    </a>
+    <a href="#" class="mobile-nav-item" data-bs-toggle="offcanvas" data-bs-target="#cartSidebar" aria-controls="cartSidebar">
+        <i class="fas fa-shopping-bag"></i>
+        <span>Bag</span>
+    </a>
+    <a href="{% url 'accounts:dashboard' %}" class="mobile-nav-item">
+        <i class="far fa-user"></i>
+        <span>Profile</span>
+    </a>
+    {% if user.is_authenticated and user.is_staff or user.is_superuser %}
+    <a href="{% url 'accounts:admin_dashboard' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" style="color: var(--lux-accent) !important;">
+        <i class="fas fa-sliders-h"></i>
+        <span>Admin</span>
+    </a>
+    {% endif %}
+</div>

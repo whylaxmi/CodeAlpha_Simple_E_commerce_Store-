@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Coordinates | LUXE{% endblock %}
+
+{% block content %}
+<div class="py-4 border-bottom mb-5" style="background-color: var(--lux-grey-light);">
+    <div class="container">
+        <h1 class="font-monospace text-uppercase mb-0" style="font-size: 1.8rem; letter-spacing: 0.05em;">Contact Us</h1>
+    </div>
+</div>
+
+<div class="container py-2">
+    <div class="row g-5">
+        <!-- Info Column -->
+        <div class="col-lg-5" data-aos="fade-right">
+            <h4 class="font-monospace text-uppercase mb-4" style="font-size:1.2rem; letter-spacing:0.05em;">Get In Touch</h4>
+            <p class="text-muted mb-5" style="font-size:0.9rem; line-height: 1.6;">
+                Have questions about our mulberry silk fits, sneaker variants, or return policies? Send us a message and our support team will respond within 24 business hours.
+            </p>
+
+            <div class="d-flex flex-column gap-4" style="font-size:0.9rem;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border rounded-circle bg-light" style="width:46px; height:46px;">
+                        <i class="fas fa-envelope text-dark"></i>
+                    </div>
+                    <div>
+                        <strong class="d-block mb-1">Email Coordinates</strong>
+                        <span class="text-muted">support@luxe.com</span>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border rounded-circle bg-light" style="width:46px; height:46px;">
+                        <i class="fas fa-phone-alt text-dark"></i>
+                    </div>
+                    <div>
+                        <strong class="d-block mb-1">Phone Helpline</strong>
+                        <span class="text-muted">+1 (800) 555-LUXE</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border rounded-circle bg-light" style="width:46px; height:46px;">
+                        <i class="fas fa-map-marker-alt text-dark"></i>
+                    </div>
+                    <div>
+                        <strong class="d-block mb-1">HQ Headquarters</strong>
+                        <span class="text-muted">100 Luxury Avenue, Suite 500, New York, NY 10001</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Column -->
+        <div class="col-lg-7" data-aos="fade-left">
+            <div class="glass-card p-4 p-md-5">
+                <form action="{% url 'core:contact' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label font-monospace text-uppercase text-muted" style="font-size: 0.7rem;">Your Name</label>
+                            <input type="text" name="name" class="form-control rounded-0 py-2" placeholder="John Doe" required style="background:var(--lux-bg); font-size:0.85rem;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label font-monospace text-uppercase text-muted" style="font-size: 0.7rem;">Email Address</label>
+                            <input type="email" name="email" class="form-control rounded-0 py-2" placeholder="john@example.com" required style="background:var(--lux-bg); font-size:0.85rem;">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label font-monospace text-uppercase text-muted" style="font-size: 0.7rem;">Subject</label>
+                            <input type="text" name="subject" class="form-control rounded-0 py-2" placeholder="How can we help?" required style="background:var(--lux-bg); font-size:0.85rem;">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label font-monospace text-uppercase text-muted" style="font-size: 0.7rem;">Message Content</label>
+                            <textarea name="message" class="form-control rounded-0" rows="5" placeholder="Share your message details..." required style="background:var(--lux-bg); font-size:0.85rem;"></textarea>
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-lux w-100 py-2 text-uppercase tracking-wider">Send Message</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | LUXE{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="py-4 border-bottom mb-5" style="background-color: var(--lux-grey-light);">
+    <div class="container">
+        <h1 class="font-monospace text-uppercase mb-0" style="font-size: 1.8rem; letter-spacing: 0.05em;">Checkout</h1>
+    </div>
+</div>
+
+<div class="container py-2">
+    <form action="{% url 'orders:checkout' %}" method="POST" id="checkoutForm">
+        {% csrf_token %}
+        
+        <div class="row g-5">
+            <!-- Left Column: Address and Payment -->
+            <div class="col-lg-7" data-aos="fade-right">
+                
+                <!-- Shipping Address Section -->
+                <div class="mb-5">
+                    <h4 class="font-monospace text-uppercase mb-3" style="font-size:1.15rem; letter-spacing:0.05em;">1. Shipping Address</h4>
+                    
+                    {% if addresses %}
+                        <div class="d-flex flex-column gap-3 mb-4">
+                            {% for addr in addresses %}
+                                <label class="p-3 border rounded cursor-pointer d-flex justify-content-between align-items-center {% if addr.is_default %}border-dark{% endif %}" style="background-color: var(--lux-bg);">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <input type="radio" name="shipping_address" value="{{ addr.id }}" {% if addr.is_default or forloop.first %}checked{% endif %} class="form-check-input" onchange="toggleNewAddressForm(false)">
+                                            <span class="fw-bold" style="font-size:0.9rem;">{{ addr.full_name }}</span>
+                                            {% if addr.is_default %}
+                                                <span class="badge bg-dark text-white font-monospace" style="font-size:0.6rem;">DEFAULT</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-muted ps-4" style="font-size:0.8rem; line-height: 1.4;">
+                                            {{ addr.street_address }}{% if addr.apartment_address %}, {{ addr.apartment_address }}{% endif %}<br>
+                                            {{ addr.city }}, {{ addr.state }} - {{ addr.zip_code }}, {{ addr.country }}<br>
+                                            Phone: {{ addr.phone }}
+                                        </div>
+                                    </div>
+                                </label>
+                            {% endfor %}
+                            
+                            <label class="p-3 border rounded cursor-pointer d-flex justify-content-between align-items-center" style="background-color: var(--lux-bg);">
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="radio" name="shipping_address" value="" id="newAddressRadio" class="form-check-input" onchange="toggleNewAddressForm(true)">
+                                    <span class="fw-bold" style="font-size:0.9rem;">Add New Shipping Address</span>
+                                </div>
+                            </label>
+                        </div>
+                    {% endif %}
+
+                    <!-- Collapsible New Address Form -->
+                    <div id="newAddressFormContainer" class="glass-card p-4 {% if addresses %}d-none{% endif %}">
+                        <h6 class="text-uppercase tracking-wider font-monospace mb-3" style="font-size: 0.75rem;">New Shipping Address Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Full Name *</label>
+                                <input type="text" name="full_name" class="form-control rounded-0" placeholder="John Doe" {% if not addresses %}required{% endif %} style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Phone *</label>
+                                <input type="text" name="phone" class="form-control rounded-0" placeholder="+1 234 567 890" {% if not addresses %}required{% endif %} style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Street Address *</label>
+                                <input type="text" name="street_address" class="form-control rounded-0" placeholder="123 Luxury Ave" {% if not addresses %}required{% endif %} style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Apartment / Suite (Optional)</label>
+                                <input type="text" name="apartment_address" class="form-control rounded-0" placeholder="Apt 4B" style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">City *</label>
+                                <input type="text" name="city" class="form-control rounded-0" placeholder="New York" {% if not addresses %}required{% endif %} style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">State *</label>
+                                <input type="text" name="state" class="form-control rounded-0" placeholder="NY" {% if not addresses %}required{% endif %} style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Zip Code *</label>
+                                <input type="text" name="zip_code" class="form-control rounded-0" placeholder="10001" {% if not addresses %}required{% endif %} style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Country</label>
+                                <input type="text" name="country" class="form-control rounded-0" value="United States" style="background:var(--lux-bg); font-size:0.85rem;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Methods Section -->
+                <div>
+                    <h4 class="font-monospace text-uppercase mb-3" style="font-size:1.15rem; letter-spacing:0.05em;">2. Payment Method</h4>
+                    
+                    <div class="glass-card p-4">
+                        <!-- Selector Tabs -->
+                        <ul class="nav nav-pills nav-fill mb-4 border p-1" style="background-color: var(--lux-grey-light); border-radius: 4px;" id="paymentTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 rounded-0 text-uppercase tracking-wider font-monospace active text-dark" id="cod-tab" data-bs-toggle="tab" data-bs-target="#cod" type="button" role="tab" aria-controls="cod" aria-selected="true" onclick="setPaymentMethod('cod')" style="font-size:0.75rem;">
+                                    Cash on Delivery
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 rounded-0 text-uppercase tracking-wider font-monospace text-dark" id="card-tab" data-bs-toggle="tab" data-bs-target="#card" type="button" role="tab" aria-controls="card" aria-selected="false" onclick="setPaymentMethod('card')" style="font-size:0.75rem;">
+                                    Credit Card
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-2 rounded-0 text-uppercase tracking-wider font-monospace text-dark" id="upi-tab" data-bs-toggle="tab" data-bs-target="#upi" type="button" role="tab" aria-controls="upi" aria-selected="false" onclick="setPaymentMethod('upi')" style="font-size:0.75rem;">
+                                    UPI Transfer
+                                </button>
+                            </li>
+                        </ul>
+
+                        <input type="hidden" name="payment_method" id="paymentMethodInput" value="cod">
+
+                        <!-- Tab Content Views -->
+                        <div class="tab-content" id="paymentTabContent">
+                            <!-- COD -->
+                            <div class="tab-pane fade show active" id="cod" role="tabpanel" aria-labelledby="cod-tab">
+                                <p class="text-muted mb-0" style="font-size:0.8rem; line-height:1.5;">
+                                    <i class="fas fa-hand-holding-usd me-2 text-dark"></i> Pay with cash upon delivery of your items. No advance charges required. An order tracking status will be sent to your addresses.
+                                </p>
+                            </div>
+                            <!-- Card Mock -->
+                            <div class="tab-pane fade" id="card" role="tabpanel" aria-labelledby="card-tab">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Cardholder Name</label>
+                                        <input type="text" class="form-control rounded-0" placeholder="John Doe" style="background:var(--lux-bg); font-size:0.85rem;">
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Card Number</label>
+                                        <input type="text" class="form-control rounded-0" placeholder="1111-2222-3333-4444" style="background:var(--lux-bg); font-size:0.85rem;">
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">Expiry</label>
+                                        <input type="text" class="form-control rounded-0" placeholder="MM/YY" style="background:var(--lux-bg); font-size:0.85rem;">
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label class="form-label" style="font-size:0.75rem; text-transform:uppercase;">CVV</label>
+                                        <input type="password" class="form-control rounded-0" placeholder="***" style="background:var(--lux-bg); font-size:0.85rem;">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- UPI Mock -->
+                            <div class="tab-pane fade" id="upi" role="tabpanel" aria-labelledby="upi-tab">
+                                <div class="text-center py-2">
+                                    <div class="mb-3 border p-2 d-inline-block bg-white rounded shadow-sm">
+                                        <!-- Mock QR Code using a generic barcode/qr generator service or simple icon -->
+                                        <i class="fas fa-qrcode text-dark mb-1" style="font-size: 5rem;"></i>
+                                        <span class="d-block text-muted" style="font-size:0.6rem;">Scan to Pay</span>
+                                    </div>
+                                    <div class="max-width-300 mx-auto">
+                                        <label class="form-label d-block" style="font-size:0.75rem; text-transform:uppercase;">UPI ID / VPA</label>
+                                        <input type="text" class="form-control rounded-0 text-center" placeholder="username@upi" style="background:var(--lux-bg); font-size:0.85rem;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Summary -->
+            <div class="col-lg-5" data-aos="fade-left">
+                <div class="glass-card p-4 sticky-lg-top" style="top: 100px;">
+                    <h4 class="font-monospace text-uppercase mb-4" style="font-size:1.1rem; letter-spacing:0.05em;">Order Summary</h4>
+                    
+                    <!-- Items scrollable box -->
+                    <div class="d-flex flex-column gap-3 mb-4 overflow-y-auto pe-2" style="max-height: 240px;">
+                        {% for item in cart.items.all %}
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ item.product.main_image }}" alt="{{ item.product.name }}" class="rounded" style="width: 50px; height: 60px; object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0" style="font-family: var(--heading-font); font-size: 0.85rem; font-weight:600;">{{ item.product.name }}</h6>
+                                    <span class="text-muted" style="font-size:0.7rem;">Qty: {{ item.quantity }}</span>
+                                </div>
+                                <span class="fw-semibold text-dark" style="font-size: 0.85rem;">${{ item.subtotal }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="my-3" style="border-color: var(--lux-border);">
+
+                    <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                        <span class="text-muted">Subtotal</span>
+                        <span>${{ cart.total_price }}</span>
+                    </div>
+
+                    {% if coupon %}
+                        <div class="d-flex justify-content-between mb-2 text-success" style="font-size:0.85rem;">
+                            <span>Discount ({{ coupon.code }})</span>
+                            <span>-${{ discount }}</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                        <span class="text-muted">Shipping</span>
+                        <span>{% if shipping == 0 %}Free{% else %}${{ shipping }}{% endif %}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3" style="font-size:0.85rem;">
+                        <span class="text-muted">Estimated Tax</span>
+                        <span>${{ tax }}</span>
+                    </div>
+
+                    <hr class="my-3" style="border-color: var(--lux-border);">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="font-monospace text-uppercase fw-bold" style="font-size:0.85rem;">Grand Total</span>
+                        <span class="fs-4 fw-bold" style="font-family: var(--heading-font);">${{ grand_total }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-lux w-100 py-3 font-monospace tracking-wider text-uppercase" style="font-size: 0.85rem;">Place Order</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleNewAddressForm(show) {
+        const formContainer = document.getElementById('newAddressFormContainer');
+        const inputs = formContainer.querySelectorAll('input');
+        
+        if (show) {
+            formContainer.classList.remove('d-none');
+            inputs.forEach(input => {
+                if (input.name !== 'apartment_address' && input.name !== 'country') {
+                    input.required = true;
+                }
+            });
+        } else {
+            formContainer.classList.add('d-none');
+            inputs.forEach(input => {
+                input.required = false;
+            });
+        }
+    }
+
+    function setPaymentMethod(method) {
+        document.getElementById('paymentMethodInput').value = method;
+    }
+</script>
+{% endblock %}

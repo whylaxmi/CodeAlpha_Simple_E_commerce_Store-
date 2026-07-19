@@ -1,0 +1,136 @@
+<!-- Main Header Navbar -->
+<nav class="navbar navbar-expand-lg main-navbar py-3 sticky-top">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand logo-brand" href="{% url 'core:home' %}">LUXE</a>
+
+        <!-- Mobile Toggler -->
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbarMenu" aria-controls="mainNavbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navbar Menu Links -->
+        <div class="collapse navbar-collapse" id="mainNavbarMenu">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'core:home' %}">Home</a>
+                </li>
+                <!-- Shop Dropdown (Mega Menu style) -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="{% url 'shop:shop_grid' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Shop
+                    </a>
+                    <ul class="dropdown-menu border-0 shadow-sm rounded">
+                        <li><a class="dropdown-line dropdown-item py-2 px-3" href="{% url 'shop:shop_grid' %}" style="font-size:0.8rem; text-transform:uppercase; font-weight:600;">All Collections</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        {% for cat in nav_categories %}
+                            <li>
+                                <a class="dropdown-item py-2 px-3 text-capitalize" href="{% url 'shop:shop_grid' %}?category={{ cat.slug }}" style="font-size:0.85rem;">
+                                    {{ cat.name }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'core:about' %}">About Us</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'core:contact' %}">Contact</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'core:faq' %}">FAQ</a>
+                </li>
+                {% if user.is_authenticated and user.is_staff or user.is_superuser %}
+                <li class="nav-item d-lg-none">
+                    <a class="nav-link text-danger fw-bold" href="{% url 'accounts:admin_dashboard' %}">
+                        <i class="fas fa-sliders-h me-2"></i>Admin Panel
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <!-- Search Bar and Action Icons -->
+            <div class="d-flex align-items-center gap-3">
+                <!-- Search Form -->
+                <form class="position-relative d-none d-lg-block" action="{% url 'shop:shop_grid' %}" method="GET">
+                    <div class="input-group" style="border: 1px solid var(--lux-border); border-radius: 20px; overflow: hidden; background-color: var(--lux-bg);">
+                        <input class="form-control border-0 ps-3 py-2" type="search" name="q" id="navbar-search-input" placeholder="Search luxury products..." aria-label="Search" style="font-size: 0.8rem; min-width: 250px; background:transparent;" autocomplete="off">
+                        <button class="btn btn-link text-dark pe-3" type="submit"><i class="fas fa-search" style="font-size:0.9rem;"></i></button>
+                    </div>
+                    <!-- AJAX suggestions container -->
+                    <div id="search-suggestions-dropdown" class="search-suggestions-dropdown"></div>
+                </form>
+
+                <!-- Actions -->
+                <button class="btn btn-link text-dark p-1" id="theme-toggle" title="Toggle Theme" style="font-size:1.1rem;">
+                    <i class="fas fa-moon"></i>
+                </button>
+
+                <!-- Wishlist -->
+                <a href="{% url 'cart:wishlist_view' %}" class="btn btn-link text-dark p-1 position-relative" title="Wishlist" style="font-size:1.1rem;">
+                    <i class="far fa-heart"></i>
+                    {% if wishlist_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.55rem;">
+                            {{ wishlist_count }}
+                        </span>
+                    {% endif %}
+                </a>
+
+                <!-- Cart (Triggers Offcanvas Sidebar) -->
+                <button class="btn btn-link text-dark p-1 position-relative" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartSidebar" aria-controls="cartSidebar" title="Shopping Cart" style="font-size:1.1rem;">
+                    <i class="fas fa-shopping-bag"></i>
+                    {% if cart_count > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark text-white" style="font-size: 0.55rem; background-color: var(--lux-coral) !important;">
+                            {{ cart_count }}
+                        </span>
+                    {% endif %}
+                </button>
+
+                {% if user.is_authenticated and user.is_staff or user.is_superuser %}
+                <!-- Admin Dashboard Quick Link -->
+                <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-lux-outline py-2 px-3 font-monospace text-uppercase tracking-wider d-none d-lg-inline-block" style="font-size: 0.7rem; border-radius: 20px; border-width: 1.5px; font-weight: 700; height: fit-content; align-self: center; margin-right: 5px;" title="Store Administration">
+                    <i class="fas fa-sliders-h me-1"></i> Admin Panel
+                </a>
+                {% endif %}
+
+                <!-- Profile Menu -->
+                <div class="dropdown">
+                    <button class="btn btn-link text-dark p-1 dropdown-toggle no-caret" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size:1.1rem;">
+                        <i class="far fa-user"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded">
+                        {% if user.is_authenticated %}
+                            <li><h6 class="dropdown-header text-capitalize">Hello, {{ user.username }}</h6></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accounts:dashboard' %}"><i class="fas fa-columns me-2" style="font-size:0.8rem;"></i>Dashboard</a></li>
+                            {% if user.is_staff or user.is_superuser %}
+                                <li><a class="dropdown-item py-2" href="{% url 'accounts:admin_dashboard' %}"><i class="fas fa-sliders-h me-2" style="font-size:0.8rem;"></i>Store Management</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'accounts:logout' %}" method="POST">
+                                    {% csrf_token %}
+                                    <button class="dropdown-item text-danger py-2 w-100 text-start" type="submit"><i class="fas fa-sign-out-alt me-2" style="font-size:0.8rem;"></i>Logout</button>
+                                </form>
+                            </li>
+                        {% else %}
+                            <li><a class="dropdown-item py-2" href="{% url 'accounts:login' %}"><i class="fas fa-sign-in-alt me-2" style="font-size:0.8rem;"></i>Login</a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'accounts:register' %}"><i class="fas fa-user-plus me-2" style="font-size:0.8rem;"></i>Register</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Mini Cart Sidebar (Offcanvas) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartSidebar" aria-labelledby="cartSidebarLabel">
+    <div class="offcanvas-header border-bottom py-3">
+        <h5 class="offcanvas-title font-monospace text-uppercase" id="cartSidebarLabel" style="font-size: 1rem; letter-spacing: 0.05em;">Your Bag ({{ cart_count }})</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+        {% include 'cart/partials/cart_sidebar_content.html' %}
+    </div>
+</div>

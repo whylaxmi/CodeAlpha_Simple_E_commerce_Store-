@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy | LUXE{% endblock %}
+
+{% block content %}
+<div class="py-4 border-bottom mb-5" style="background-color: var(--lux-grey-light);">
+    <div class="container">
+        <h1 class="font-monospace text-uppercase mb-0" style="font-size: 1.8rem; letter-spacing: 0.05em;">Privacy Policy</h1>
+    </div>
+</div>
+<div class="container py-2 text-muted" style="max-width: 800px; font-size: 0.9rem; line-height: 1.7;" data-aos="fade-up">
+    <p>Last updated: July 01, 2026</p>
+    <p class="mb-4">At LUXE, we prioritize protecting your personal credentials and order history. This Privacy Policy details the types of details we collect and how we utilize them to optimize your luxury shopping experience.</p>
+    
+    <h5 class="text-dark font-monospace text-uppercase mt-4 mb-3" style="font-size:1.05rem;">1. Information Gathering</h5>
+    <p>We gather data you provide directly when registering, placing checkouts, submitting addresses, or writing reviews. This includes contact details, transaction records, and phone coordinates.</p>
+    
+    <h5 class="text-dark font-monospace text-uppercase mt-4 mb-3" style="font-size:1.05rem;">2. Security Implementations</h5>
+    <p>All database records are securely stored inside SQLite databases, and communication channels utilize industry-standard cryptographic layers to verify transactions during checkouts.</p>
+</div>
+{% endblock %}

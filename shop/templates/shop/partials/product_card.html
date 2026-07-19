@@ -1,0 +1,165 @@
+<!-- Product Card Partial -->
+<div class="product-card" data-aos="fade-up">
+    <!-- Badges & Wishlist -->
+    <div class="product-image-wrapper">
+        {% if product.discount_percent > 0 %}
+            <span class="product-badge sale">-{{ product.discount_percent }}%</span>
+        {% elif product.is_new_arrival %}
+            <span class="product-badge">New</span>
+        {% endif %}
+        
+        <!-- Toggle Wishlist AJAX Form -->
+        <form action="{% url 'cart:wishlist_toggle' product.id %}" method="POST" class="wishlist-toggle-form">
+            {% csrf_token %}
+            <button type="submit" class="wishlist-btn-badge {% if product in user.wishlist.products.all %}active{% endif %}" title="Add to Wishlist">
+                <i class="{% if product in user.wishlist.products.all %}fas{% else %}far{% endif %} fa-heart"></i>
+            </button>
+        </form>
+
+        <a href="{% url 'shop:product_detail' product.slug %}">
+            <img src="{{ product.main_image }}" alt="{{ product.name }}" class="product-card-img">
+        </a>
+
+        <!-- Action Drawer -->
+        <div class="product-card-actions">
+            <button class="btn btn-lux btn-sm py-2 flex-grow-1" style="font-size:0.65rem;" data-bs-toggle="modal" data-bs-target="#quickViewModal" data-slug="{{ product.slug }}">
+                Quick View
+            </button>
+            
+            <form action="{% url 'cart:cart_add_ajax' %}" method="POST" class="add-to-cart-form flex-grow-1">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-lux btn-sm py-2 w-100" style="font-size:0.65rem;">
+                    + Add Bag
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="product-info">
+        <span class="product-card-category">{{ product.brand.name|default:"Luxury Collection" }}</span>
+        <h6 class="product-card-title">
+            <a href="{% url 'shop:product_detail' product.slug %}" class="text-dark text-decoration-none">
+                {{ product.name }}
+            </a>
+        </h6>
+        
+        <!-- Star Rating -->
+        <div class="d-flex align-items-center gap-1 mb-2" style="font-size:0.75rem;">
+            <div class="text-warning">
+                <i class="fas fa-star"></i>
+            </div>
+            <span class="text-dark fw-semibold">{{ product.average_rating }}</span>
+            <span class="text-muted">({{ product.reviews.count }})</span>
+        </div>
+
+        <div class="product-card-price mt-auto">
+            {% if product.discount_price %}
+                <span class="text-danger fw-bold">${{ product.discount_price }}</span>
+                <span class="price-original">${{ product.price }}</span>
+            {% else %}
+                <span class="text-dark fw-bold">${{ product.price }}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Handle inline AJAX submissions for cart add
+    document.querySelectorAll('.add-to-cart-form').forEach(form => {
+        if (!form.dataset.ajaxBound) {
+            form.dataset.ajaxBound = "true";
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const currentForm = this;
+                const formData = new FormData(currentForm);
+                
+                fetch("{% url 'cart:cart_add_ajax' %}", {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showToast(data.message, 'success');
+                        updateCartCounts(data.cart_count, data.cart_total, data.html_content);
+                    } else {
+                        showToast(data.message || 'Error adding item', 'error');
+                    }
+                })
+                .catch(err => {
+                    showToast('Something went wrong', 'error');
+                });
+            });
+        }
+    });
+
+    // Handle inline AJAX submissions for wishlist toggle
+    document.querySelectorAll('.wishlist-toggle-form').forEach(form => {
+        if (!form.dataset.ajaxBound) {
+            form.dataset.ajaxBound = "true";
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const currentForm = this;
+                const formData = new FormData(currentForm);
+                
+                fetch(currentForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showToast(data.message, 'success');
+                        
+                        // Toggle active UI class
+                        const button = currentForm.querySelector('.wishlist-btn-badge');
+                        const icon = button.querySelector('i');
+                        
+                        if (data.action === 'added') {
+                            button.classList.add('active');
+                            icon.className = 'fas fa-heart';
+                        } else {
+                            button.classList.remove('active');
+                            icon.className = 'far fa-heart';
+                        }
+                        
+                        // Update wishlist count in header if it exists
+                        const wishlistBadge = document.querySelector('[title="Wishlist"] .badge');
+                        if (wishlistBadge) {
+                            if (data.wishlist_count > 0) {
+                                wishlistBadge.innerText = data.wishlist_count;
+                                wishlistBadge.style.display = 'inline-block';
+                            } else {
+                                wishlistBadge.remove();
+                            }
+                        } else if (data.wishlist_count > 0) {
+                            // Badge doesn't exist, create it
+                            const wishlistLink = document.querySelector('[title="Wishlist"]');
+                            if (wishlistLink) {
+                                const newBadge = document.createElement('span');
+                                newBadge.className = 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger';
+                                newBadge.style.fontSize = '0.55rem';
+                                newBadge.innerText = data.wishlist_count;
+                                wishlistLink.appendChild(newBadge);
+                            }
+                        }
+                    } else {
+                        showToast(data.message || 'Please log in to manage your wishlist', 'error');
+                    }
+                })
+                .catch(err => {
+                    showToast('Authentication required to use wishlist', 'error');
+                });
+            });
+        }
+    });
+</script>

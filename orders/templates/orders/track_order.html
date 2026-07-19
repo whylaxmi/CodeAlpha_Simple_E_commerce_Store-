@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Your Order | LUXE{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium Tracking Progress Steps */
+    .track-timeline {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        margin: 40px 0;
+    }
+    .track-timeline::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 5%;
+        width: 90%;
+        height: 4px;
+        background-color: var(--lux-grey-medium);
+        z-index: 1;
+    }
+    .track-progress-bar {
+        position: absolute;
+        top: 25px;
+        left: 5%;
+        height: 4px;
+        background-color: var(--lux-coral);
+        z-index: 2;
+        transition: width 0.5s ease;
+    }
+    .track-step {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        width: 20%;
+    }
+    .track-icon-circle {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background-color: var(--lux-bg);
+        border: 3px solid var(--lux-grey-medium);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 1.1rem;
+        color: var(--lux-text-muted);
+        transition: all 0.3s ease;
+    }
+    .track-step.active .track-icon-circle {
+        border-color: var(--lux-coral);
+        background-color: var(--lux-peach);
+        color: var(--lux-coral);
+    }
+    .track-step.completed .track-icon-circle {
+        border-color: #4CAF50;
+        background-color: #E8F5E9;
+        color: #4CAF50;
+    }
+    .track-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="py-4 border-bottom mb-5" style="background-color: var(--lux-grey-light);">
+    <div class="container">
+        <h1 class="font-monospace text-uppercase mb-0" style="font-size: 1.8rem; letter-spacing: 0.05em;">Track Shipment</h1>
+    </div>
+</div>
+
+<div class="container py-2" style="max-width: 900px;">
+    <!-- Form -->
+    <div class="glass-card p-4 mb-5" data-aos="fade-up">
+        <h5 class="font-monospace text-uppercase mb-3" style="font-size: 1rem; letter-spacing:0.05em;">Search Shipping Status</h5>
+        <form method="GET" action="{% url 'orders:track_order' %}">
+            <div class="row g-3">
+                <div class="col-md-9">
+                    <input type="text" name="tracking_number" class="form-control rounded-0 py-2 ps-3" placeholder="Enter Tracking Code (e.g. ORD-12345678)" value="{{ request.GET.tracking_number|default:'' }}" required style="font-size:0.85rem; background: var(--lux-bg);">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-lux w-100 py-2">Track Status</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if order %}
+        <!-- Tracking Timeline Result -->
+        <div class="glass-card p-4 mb-5" data-aos="fade-up" data-aos-delay="100">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 border-bottom pb-3">
+                <div>
+                    <span class="text-muted" style="font-size:0.75rem;">ORDER STATUS FOR</span>
+                    <h5 class="font-monospace text-dark mb-0 mt-1" style="font-size:1.15rem;">{{ order.tracking_number }}</h5>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <span class="badge bg-dark py-2 px-3 text-uppercase tracking-wider" style="font-size:0.7rem; background-color: var(--lux-charcoal) !important;">
+                        Current State: {{ order.get_order_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Dynamic Steps Calculation -->
+            {% with status=order.order_status %}
+                <div class="track-timeline">
+                    <!-- Progress bar width based on order state -->
+                    <div class="track-progress-bar" style="width: {% if status == 'pending' %}0%{% elif status == 'processing' %}30%{% elif status == 'shipped' %}65%{% elif status == 'delivered' %}90%{% else %}0%{% endif %};"></div>
+
+                    <!-- Step 1: Placed -->
+                    <div class="track-step {% if status != 'cancelled' %}completed{% endif %}">
+                        <div class="track-icon-circle">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <span class="track-label">Ordered</span>
+                    </div>
+
+                    <!-- Step 2: Processing -->
+                    <div class="track-step {% if status == 'processing' %}active{% elif status == 'shipped' or status == 'delivered' %}completed{% endif %}">
+                        <div class="track-icon-circle">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <span class="track-label">Processing</span>
+                    </div>
+
+                    <!-- Step 3: Shipped -->
+                    <div class="track-step {% if status == 'shipped' %}active{% elif status == 'delivered' %}completed{% endif %}">
+                        <div class="track-icon-circle">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                        <span class="track-label">Shipped</span>
+                    </div>
+
+                    <!-- Step 4: Delivered -->
+                    <div class="track-step {% if status == 'delivered' %}completed{% endif %}">
+                        <div class="track-icon-circle">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <span class="track-label">Delivered</span>
+                    </div>
+                </div>
+            {% endwith %}
+
+            <!-- Shipping Summary -->
+            <div class="row pt-3 g-4 border-top">
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted" style="font-size:0.75rem;">Shipping Coordinates</h6>
+                    <p class="mb-0 text-dark" style="font-size:0.85rem; line-height: 1.4;">
+                        <strong>{{ order.shipping_address.full_name }}</strong><br>
+                        {{ order.shipping_address.street_address }}<br>
+                        {{ order.shipping_address.city }}, {{ order.shipping_address.state }} - {{ order.shipping_address.zip_code }}<br>
+                        Phone: {{ order.shipping_address.phone }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted" style="font-size:0.75rem;">Estimate Delivery</h6>
+                    <p class="mb-0 text-dark" style="font-size:0.85rem; line-height: 1.4;">
+                        {% if order.order_status == 'delivered' %}
+                            Delivered on: <strong>{{ order.updated_at|date:"M d, Y" }}</strong>
+                        {% else %}
+                            Expected within: <strong>3 - 5 business days</strong> from order validation.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% elif request.GET.tracking_number %}
+        <!-- Error search feedback (the django message handles it, but we can also display a simple banner) -->
+        <div class="alert alert-warning text-center rounded-0 py-4" data-aos="fade-up">
+            <i class="fas fa-exclamation-triangle fs-3 text-warning mb-2"></i>
+            <h5>Tracking Code Not Found</h5>
+            <p class="text-muted mb-0" style="font-size:0.85rem;">Check your invoice or confirmation email and input the correct ORD number.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

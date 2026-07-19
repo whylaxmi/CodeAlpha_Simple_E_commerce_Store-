@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Wishlist | LUXE{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="py-4 border-bottom mb-5" style="background-color: var(--lux-grey-light);">
+    <div class="container">
+        <h1 class="font-monospace text-uppercase mb-0" style="font-size: 1.8rem; letter-spacing: 0.05em;">Your Wishlist</h1>
+    </div>
+</div>
+
+<div class="container py-2">
+    {% if wishlist.products.exists %}
+        <div class="row row-cols-2 row-cols-md-4 g-4" data-aos="fade-up">
+            {% for product in wishlist.products.all %}
+                <div class="col">
+                    {% include 'shop/partials/product_card.html' with product=product %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5" data-aos="fade-up">
+            <i class="far fa-heart text-muted mb-4" style="font-size: 4rem; opacity: 0.25;"></i>
+            <h3 class="font-monospace text-uppercase mb-2">Your Wishlist is Empty</h3>
+            <p class="text-muted mb-4" style="font-size: 0.9rem;">Keep track of the luxury products you love by clicking the heart icon on cards.</p>
+            <a href="{% url 'shop:shop_grid' %}" class="btn btn-lux btn-lg">Explore Catalog</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
